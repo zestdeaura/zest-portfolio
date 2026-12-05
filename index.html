@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=JetBrains+Mono:wght@300;400;600&family=Instrument+Serif:ital@0;1&family=Pirata+One&family=Permanent+Marker&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 
   <!-- Vista previa al compartir el link (Discord, WhatsApp, Instagram...) -->
   <meta property="og:type" content="website" />
@@ -32,6 +32,20 @@
 <body class="is-loading">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="star4" viewBox="0 0 24 24"><path d="M12 0C12.9 8 16 11.1 24 12C16 12.9 12.9 16 12 24C11.1 16 8 12.9 0 12C8 11.1 11.1 8 12 0Z"/></symbol>
+    <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfd6e6"/>
+      <stop offset=".49" stop-color="#5d6478"/><stop offset=".53" stop-color="#1d2030"/>
+      <stop offset=".62" stop-color="#a9b3cc"/><stop offset="1" stop-color="#eef1f8"/>
+    </linearGradient>
+    <filter id="rgbsplit" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+      <feOffset in="r" dx="-5" dy="0" result="r2"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>
+      <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/>
+      <feOffset in="b" dx="5" dy="0" result="b2"/>
+      <feBlend in="r2" in2="g" mode="screen" result="rg"/>
+      <feBlend in="rg" in2="b2" mode="screen"/>
+    </filter>
   </svg>
 
   <!-- ===== Overlays globales ===== -->
@@ -305,7 +319,7 @@
         <h2 class="section__title">skills.cfg</h2>
       </header>
 
-      <div class="win win--lg reveal">
+      <div class="win win--lg reveal" data-scroll3d>
         <div class="win__bar">
           <span class="win__title">◆ C:\ZEST\skills.cfg</span>
           <span class="win__btns"><i>_</i><i>□</i><i>×</i></span>
@@ -412,16 +426,13 @@
 
     <!-- ===== CONTACT ===== -->
     <section class="section contact" id="contact" data-ghost="hola">
-      <svg class="chrome-star" viewBox="0 0 24 24" aria-hidden="true">
-        <defs>
-          <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfd6e6"/>
-            <stop offset=".49" stop-color="#5d6478"/><stop offset=".53" stop-color="#1d2030"/>
-            <stop offset=".62" stop-color="#a9b3cc"/><stop offset="1" stop-color="#eef1f8"/>
-          </linearGradient>
-        </defs>
-        <path fill="url(#chromeGrad)" d="M12 0C12.9 8 16 11.1 24 12C16 12.9 12.9 16 12 24C11.1 16 8 12.9 0 12C8 11.1 11.1 8 12 0Z"/>
-      </svg>
+      <div class="star3d" aria-hidden="true">
+        <div class="star3d__spin">
+          <svg class="star3d__layer is-back" style="--z:-6" viewBox="0 0 24 24"><use href="#star4"/></svg>
+          <svg class="star3d__layer" style="--z:-5" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:-4" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:-3" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:-2" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:-1" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:0" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:1" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:2" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:3" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:4" viewBox="0 0 24 24"><use href="#star4"/></svg><svg class="star3d__layer" style="--z:5" viewBox="0 0 24 24"><use href="#star4"/></svg>
+          <svg class="star3d__layer is-front" style="--z:6" viewBox="0 0 24 24"><use href="#star4"/></svg>
+        </div>
+      </div>
       <div class="contact__inner">
         <span class="mono section__num reveal">06 / contacto</span>
         <h2 class="contact__title reveal">
@@ -450,11 +461,7 @@
       <svg class="spark" style="--x:80%;--y:16%;--sz:14px;--dl:1s" aria-hidden="true"><use href="#star4"/></svg>
       <svg class="spark" style="--x:72%;--y:62%;--sz:24px;--dl:.5s" aria-hidden="true"><use href="#star4"/></svg>
       <svg class="spark" style="--x:26%;--y:70%;--sz:12px;--dl:1.8s" aria-hidden="true"><use href="#star4"/></svg>
-      <div class="footer__sign" id="footerSign" aria-hidden="true">
-        <span class="footer__glow">zest</span>
-        <span class="footer__word">zest</span>
-        <span class="footer__reflect">zest</span>
-      </div>
+      <div class="footer__sign" id="footerSign" data-text="zest" aria-hidden="true"><span class="footer__word">zest</span></div>
       <p class="footer__line mono">tamo chelo ✦ desde el 011 ✦ gracias por pasar</p>
     </div>
     <div class="footer__row mono">
@@ -489,7 +496,7 @@
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/gl.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <script src="js/gl.js?v=7" defer></script>
+  <script src="js/main.js?v=7" defer></script>
 </body>
 </html>

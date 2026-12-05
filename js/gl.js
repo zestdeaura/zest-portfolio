@@ -1,6 +1,7 @@
 /* =========================================================
    ZEST — escena 3D del hero (Three.js r128)
-   Cristal cromado que respira + anillos + partículas.
+   Cristal cromado que respira + halo + estrellas cromadas en órbita
+   + anillos + partículas.
    Si no hay WebGL o Three.js no cargó, la página sigue igual.
    ========================================================= */
 (() => {
@@ -110,6 +111,84 @@
   const moon = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   ringA.add(moon);
 
+  /* ---- Halo: esfera trasera con brillo aditivo ---- */
+  const glowU = { uTime: uniforms.uTime, uPulse: uniforms.uPulse };
+  const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(2.25, 48, 48),
+    new THREE.ShaderMaterial({
+      uniforms: glowU, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+      transparent: true, depthWrite: false,
+      vertexShader: `
+        varying vec3 vN; varying vec3 vV;
+        void main(){
+          vec4 mv = modelViewMatrix * vec4(position,1.0);
+          vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        uniform float uTime; uniform float uPulse; varying vec3 vN; varying vec3 vV;
+        void main(){
+          float k = max(-dot(vN, vV), 0.0);
+          float i = pow(k, 2.6) * (0.55 + uPulse*0.5);
+          vec3 ice = vec3(0.55,0.68,1.0), red = vec3(1.0,0.25,0.3);
+          vec3 col = mix(ice, red, 0.5 + 0.5*sin(uTime*0.6 + vN.y*3.0));
+          gl_FragColor = vec4(col * i, i);
+        }`,
+    })
+  );
+  group.add(glow);
+
+  /* ---- Estrellas cromadas extruidas que orbitan ---- */
+  const starShape = new THREE.Shape();
+  starShape.moveTo(0, 1);
+  starShape.bezierCurveTo(0.075, 0.333, 0.333, 0.075, 1, 0);
+  starShape.bezierCurveTo(0.333, -0.075, 0.075, -0.333, 0, -1);
+  starShape.bezierCurveTo(-0.075, -0.333, -0.333, -0.075, -1, 0);
+  starShape.bezierCurveTo(-0.333, 0.075, -0.075, 0.333, 0, 1);
+  const starGeo = new THREE.ExtrudeGeometry(starShape, {
+    depth: 0.16, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 3, curveSegments: mobile ? 8 : 14,
+  });
+  starGeo.center();
+  const chromeVS = `
+    varying vec3 vN; varying vec3 vP;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position,1.0);
+      vN = normalize(normalMatrix * normal); vP = mv.xyz;
+      gl_Position = projectionMatrix * mv;
+    }`;
+  const chromeFS = `
+    uniform float uTime; uniform vec3 uTint; varying vec3 vN; varying vec3 vP;
+    void main(){
+      vec3 n = normalize(vN); vec3 v = normalize(-vP);
+      vec3 r = reflect(-v, n);
+      float band = smoothstep(-0.15, 0.25, r.y + 0.12*sin(r.x*6.0 + uTime));
+      vec3 col = mix(vec3(0.05,0.05,0.08), vec3(0.95,0.97,1.0), band);
+      col += vec3(1.0) * smoothstep(0.96, 1.0, 0.5 + 0.5*sin(r.y*16.0 - uTime*1.2)) * 0.7;
+      float fres = pow(1.0 - max(dot(n, v), 0.0), 2.0);
+      col = mix(col, uTint, fres*0.8);
+      gl_FragColor = vec4(col, 1.0);
+    }`;
+  const mkChrome = (tint) => new THREE.ShaderMaterial({
+    uniforms: { uTime: uniforms.uTime, uTint: { value: new THREE.Color(tint) } },
+    vertexShader: chromeVS, fragmentShader: chromeFS,
+  });
+  const iceMat = mkChrome(0xa9c1ff), redMat = mkChrome(0xff3b3b);
+  const orbiters = [
+    { r: 2.9, s: 0.34, sp: 0.32, ph: 0.0, tx: 0.35, tz: 0.2, m: iceMat },
+    { r: 3.4, s: 0.2, sp: -0.22, ph: 2.1, tx: -0.5, tz: -0.3, m: redMat },
+    { r: 2.6, s: 0.14, sp: 0.5, ph: 4.0, tx: 1.1, tz: 0.6, m: iceMat },
+    { r: 3.8, s: 0.26, sp: 0.16, ph: 5.2, tx: 0.15, tz: -0.9, m: iceMat },
+    { r: 3.1, s: 0.11, sp: -0.42, ph: 1.0, tx: -1.0, tz: 0.4, m: redMat },
+  ].slice(0, mobile ? 3 : 5).map((o) => {
+    const pivot = new THREE.Object3D();
+    pivot.rotation.set(o.tx, 0, o.tz);
+    const mesh = new THREE.Mesh(starGeo, o.m);
+    mesh.scale.setScalar(o.s);
+    pivot.add(mesh);
+    group.add(pivot);
+    return Object.assign(o, { mesh });
+  });
+
   /* ---- Partículas ---- */
   const count = mobile ? 380 : 800;
   const pos = new Float32Array(count * 3);
@@ -145,10 +224,11 @@
   window.addEventListener("resize", resize);
 
   /* ---- Interacción ---- */
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0, vel: 0 };
   window.addEventListener("pointermove", (e) => {
-    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
-    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+    const nx = (e.clientX / window.innerWidth) * 2 - 1, ny = (e.clientY / window.innerHeight) * 2 - 1;
+    mouse.vel = Math.min(mouse.vel + Math.hypot(nx - mouse.tx, ny - mouse.ty) * 0.6, 1);
+    mouse.tx = nx; mouse.ty = ny;
   }, { passive: true });
 
   let pulseT = 0;
@@ -172,7 +252,8 @@
     t += reduce ? dt * 0.15 : dt;
     uniforms.uTime.value = t;
     pulseT *= 0.94;
-    uniforms.uPulse.value = pulseT;
+    mouse.vel *= 0.92;
+    uniforms.uPulse.value = Math.min(pulseT + mouse.vel * 0.8, 1.4);
 
     mouse.x += (mouse.tx - mouse.x) * 0.05;
     mouse.y += (mouse.ty - mouse.y) * 0.05;
@@ -190,6 +271,12 @@
     ringB.rotation.z = -t * 0.18;
     const a = t * 0.9;
     moon.position.set(Math.cos(a) * 2.55, Math.sin(a) * 2.55, 0);
+    orbiters.forEach((o) => {
+      const a = o.ph + t * o.sp;
+      o.mesh.position.set(Math.cos(a) * o.r, Math.sin(a * 2.0) * 0.25, Math.sin(a) * o.r);
+      o.mesh.rotation.set(t * 0.4 + o.ph, t * (0.9 + o.s) + o.ph, Math.sin(t * 0.5 + o.ph) * 0.4);
+    });
+    glow.scale.setScalar(1 + Math.sin(t * 1.3) * 0.02 + uniforms.uPulse.value * 0.06);
     stars.rotation.y = t * 0.02 + mouse.x * 0.08;
     stars.rotation.x = mouse.y * 0.05;
 

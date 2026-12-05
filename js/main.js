@@ -848,3 +848,72 @@ Events:
     footer.addEventListener("pointerleave", () => { sign.style.setProperty("--fry", "0deg"); sign.style.setProperty("--frx", "0deg"); });
   }
 })();
+
+/* =========================================================
+   v7 — scroll 3D, marquesinas con inercia y onda al hacer click
+   ========================================================= */
+(() => {
+  "use strict";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  // Tarjetas: cuando termina la entrada 3D, el tilt responde rápido
+  const cards = document.querySelectorAll(".card.reveal");
+  const mo = new MutationObserver((list) => {
+    list.forEach(({ target: el }) => {
+      if (!el.classList.contains("is-in") || el.dataset.live) return;
+      el.dataset.live = "1";
+      const d = parseFloat(getComputedStyle(el).getPropertyValue("--d")) || 0;
+      setTimeout(() => el.classList.add("is-live"), 1350 + d * 1000);
+    });
+  });
+  cards.forEach((c) => mo.observe(c, { attributes: true, attributeFilter: ["class"] }));
+  if (reduce) return;
+
+  // Ventanas que se acuestan/levantan con el scroll
+  const s3d = [...document.querySelectorAll("[data-scroll3d]")];
+  const marquees = [...document.querySelectorAll(".marquee")];
+  const tracks = marquees.map((m) => m.querySelector(".marquee__track"));
+  let lastY = window.scrollY, skew = 0, running = false;
+
+  const frame = () => {
+    const y = window.scrollY, v = y - lastY;
+    lastY = y;
+    const vh = window.innerHeight;
+    s3d.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const p = Math.min(Math.max((vh - r.top) / (vh * 0.75), 0), 1);
+      el.style.setProperty("--p3d", p.toFixed(3));
+    });
+    const target = Math.max(-9, Math.min(9, v * 0.22));
+    skew += (target - skew) * 0.12;
+    const rate = 1 + Math.min(Math.abs(skew) * 0.45, 4);
+    marquees.forEach((m, i) => {
+      m.style.setProperty("--skew", `${skew.toFixed(2)}deg`);
+      const a = tracks[i] && tracks[i].getAnimations ? tracks[i].getAnimations()[0] : null;
+      if (a && !m.matches(":hover")) a.playbackRate = rate;
+    });
+    if (Math.abs(skew) > 0.02 || Math.abs(v) > 0) requestAnimationFrame(frame);
+    else running = false;
+  };
+  const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+  window.addEventListener("scroll", kick, { passive: true });
+  kick();
+
+  // Onda expansiva doble al hacer click
+  if (!fine || !document.body.animate) return;
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("input, textarea, .sticker")) return;
+    [["", 0, 11], ["is-red", 70, 7]].forEach(([cls, delay, scale]) => {
+      const r = document.createElement("i");
+      r.className = `ring ${cls}`;
+      r.style.left = `${e.clientX}px`; r.style.top = `${e.clientY}px`;
+      document.body.appendChild(r);
+      r.animate([
+        { transform: "scale(.3)", opacity: 1 },
+        { transform: `scale(${scale})`, opacity: 0 },
+      ], { duration: 750, delay, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" }).onfinish = () => r.remove();
+    });
+  });
+})();
