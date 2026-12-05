@@ -4,23 +4,25 @@ Portfolio personal de **Zest**: builder, desarrollo web, lógica de eventos con 
 
 **Web:** https://zestdeaura.github.io/zest-portfolio/ (si GitHub Pages está activado)
 
-Estética dark Y2K / retro-digital con onda under argento: cromado, letras góticas, estrellas, alambre de púas, ruido tipo CRT y bastante 3D.
+Estética dark Y2K con onda under argento, armada como un fanzine: fotos fotocopiadas con fecha de cámara digital, garabatos a mano en marcador rojo que "tiemblan", títulos con corrimiento de impresión, cinta de papel, etiquetas Dymo, ventanas de Windows 98 y letras cromadas en 3D.
 
 ---
 
 ## Qué tiene
 
 - **Hero en 3D:** un cristal cromado que se deforma, con anillos, partículas y "ZEST" en letras cromadas (Three.js).
-- **Avatar** en una ventana estilo sistema operativo viejo, con glitch y un sello que gira.
+- **Avatar** en una ventana estilo Windows 98, con corona dibujada a mano, una flechita que dice "yo" y un sello que gira.
 - **Sobre mí:** el texto se ilumina palabra por palabra, más un cubo 3D con las 6 mascotas que se puede girar.
-- **Roles** en tarjetas con inclinación 3D, borde que brilla siguiendo el mouse y una construcción de bloques animada.
+- **Roles** en tarjetas con inclinación 3D, fotos tipo polaroid con cinta, etiquetas Dymo y una hoja de cuaderno escrita a mano.
 - **Mi skin de Minecraft en 3D:** el personaje armado en 3D sobre un podio, con nametag. Se gira arrastrando, la cabeza sigue al mouse, saluda si lo tocás y tiene botones para caminar, desarmarlo en piezas, sacar o poner la 2ª capa y ponerlo de frente. Está hecho con CSS 3D, así que no necesita WebGL.
 - **Mixtape:** una caja de CD en 3D. El disco sale solo, la caja se da vuelta y atrás está el tracklist, que navega por la página.
 - **skills.cfg:** ventana con pestañas y una config de ConditionalEvents que se escribe sola.
 - **Frase "TAMO CHELO"** (El Noba) en letras 3D extruidas.
-- **Moodboard:** stickers que se arrastran (con flash de cámara) y la playlist de Spotify.
+- **Moodboard:** fotos que entran "pegándose" contra la pared, se arrastran (con flash de cámara) y la playlist de Spotify.
 - **Contacto:** botones que copian el Discord y el mail.
-- **Extras:** cursor propio con estela de estrellas, títulos que se "decodifican" al aparecer, barra de progreso, reloj en vivo de Buenos Aires, pantalla de inicio y un easter egg (escribí `chelo` en cualquier parte de la página).
+- **Animaciones:** los títulos entran letra por letra y se "acomodan" como una impresión corrida, los garabatos se dibujan solos, las fotos se revelan como una polaroid y el título del inicio se queda atrás al bajar.
+- **En el celular:** las fotos se ponen a color cuando pasan por el medio de la pantalla, los toques dejan un anillo, los botones vibran y en Android la escena 3D y la skin se mueven al inclinar el teléfono. Para que vaya fluido, en el celu se sacan los efectos más pesados.
+- **Extras:** cursor propio con estela de estrellas, barra de progreso, reloj en vivo de Buenos Aires, pantalla de inicio y un easter egg (escribí `chelo` en cualquier parte de la página).
 
 Todo es HTML, CSS y JavaScript sin frameworks. Funciona en compu y en celular, y respeta la opción del sistema de "reducir movimiento".
 
@@ -76,7 +78,7 @@ y entrá a http://localhost:8000.
 - [Three.js](https://threejs.org/) r128 (MIT) para la escena 3D.
 - [Lenis](https://github.com/darkroomengineering/lenis) (MIT) para el scroll suave.
 - Ruido simplex de Ashima Arts / Stefan Gustavson (MIT).
-- Fuentes de Google Fonts: Unbounded, JetBrains Mono, Instrument Serif, Pirata One y Permanent Marker (SIL Open Font License).
+- Fuentes de Google Fonts: Unbounded, Space Mono, Pirata One, Permanent Marker y VT323 (SIL Open Font License).
 - "Tamo chelo": frase de El Noba, como homenaje.
 
 Hecho a mano en Buenos Aires ✦ tamo chelo.

@@ -231,6 +231,17 @@
     mouse.tx = nx; mouse.ty = ny;
   }, { passive: true });
 
+  // celu (Android): inclinar el teléfono mueve el cristal. En iPhone haría falta pedir permiso, así que no.
+  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function" &&
+      window.matchMedia("(pointer: coarse)").matches) {
+    window.addEventListener("deviceorientation", (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      mouse.tx = Math.max(-1, Math.min(1, e.gamma / 28));
+      mouse.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
+      mouse.vel = Math.min(mouse.vel + 0.004, 1);
+    }, { passive: true });
+  }
+
   let pulseT = 0;
   canvas.parentElement.addEventListener("pointerdown", (e) => {
     if (e.target.closest("a, button, .win")) return;

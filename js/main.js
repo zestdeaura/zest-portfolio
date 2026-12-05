@@ -719,7 +719,7 @@ Events:
 })();
 
 /* =========================================================
-   v5 — títulos que se decodifican, estela de estrellas,
+   v5 — estela de estrellas,
    flash en los stickers y un easter egg
    ========================================================= */
 (() => {
@@ -733,37 +733,6 @@ Events:
     s.innerHTML = '<use href="#star4"/>';
     return s;
   };
-
-  /* ---- Títulos de sección: efecto "decodificando" al aparecer ---- */
-  const GLYPHS = "█▓▒░<>/\\#*✦01";
-  function scramble(el) {
-    const final = el.textContent, total = 26;
-    let frame = 0;
-    el.setAttribute("aria-label", final);
-    const tick = () => {
-      frame++;
-      const shown = Math.floor((frame / total) * final.length);
-      let out = "";
-      for (let i = 0; i < final.length; i++) {
-        const ch = final[i];
-        out += i < shown || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      el.textContent = out;
-      if (frame < total) requestAnimationFrame(tick);
-      else el.textContent = final;
-    };
-    requestAnimationFrame(tick);
-  }
-  if (!reduceMotion) {
-    const titleIO = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        titleIO.unobserve(en.target);
-        setTimeout(() => scramble(en.target), 150);
-      });
-    }, { threshold: 0.6 });
-    document.querySelectorAll(".section__title").forEach((t) => titleIO.observe(t));
-  }
 
   /* ---- Estela de estrellitas detrás del cursor ---- */
   if (finePointer && !reduceMotion) {
@@ -1003,6 +972,17 @@ Events:
   let frontT = null, waveT = -1, t = 0, last = 0, raf = 0, visible = false, seen = false, hudN = 0;
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const hud = document.getElementById("skinRot");
+  // celu (Android): inclinar el teléfono gira un poco al personaje y la cabeza mira hacia ese lado
+  let gyro = 0, gyroS = 0;
+  if (!reduce && window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== "function" &&
+      window.matchMedia("(pointer: coarse)").matches) {
+    window.addEventListener("deviceorientation", (ev) => {
+      if (ev.gamma == null) return;
+      gyro = Math.max(-40, Math.min(40, ev.gamma));
+      look.tx = gyro / 40;
+      if (ev.beta != null) look.ty = Math.max(-1, Math.min(1, (ev.beta - 50) / 40));
+    }, { passive: true });
+  }
   const readS = () => { S = parseFloat(getComputedStyle(mc).getPropertyValue("--s")) || 10; };
   readS();
   window.addEventListener("resize", readS);
@@ -1036,7 +1016,7 @@ Events:
       p.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg)`;
       p.layer.style.transform = `translate3d(${u(p.off[0])}, ${u(p.off[1])}, ${u(p.off[2])}) scale3d(${(p.k[0] * m).toFixed(4)}, ${(p.k[1] * m).toFixed(4)}, ${(p.k[2] * m).toFixed(4)})`;
     }
-    model.style.transform = `rotateX(${TILT}deg) rotateY(${rot.toFixed(2)}deg)`;
+    model.style.transform = `rotateX(${TILT}deg) rotateY(${(rot + gyroS * 0.9).toFixed(2)}deg)`;
     tag.style.transform = `translate3d(0, ${((-20 - e * 5 + bob) * S).toFixed(2)}px, 0) translate(-50%, -50%)`;
     if (hud && ++hudN % 6 === 0) hud.textContent = `${String(Math.round(((rot % 360) + 360) % 360)).padStart(3, "0")}°`;
   }
@@ -1054,6 +1034,7 @@ Events:
       else if (auto && t > autoHold) rot += dt * 24;
     }
     e += (eT - e) * Math.min(dt * 4.5, 1);
+    gyroS += (gyro - gyroS) * Math.min(dt * 5, 1);
     look.x += (look.tx - look.x) * Math.min(dt * 8, 1);
     look.y += (look.ty - look.y) * Math.min(dt * 8, 1);
     if (waveT >= 0) { waveT += dt; if (waveT > 1.9) waveT = -1; }
@@ -1124,4 +1105,230 @@ Events:
     else if (a === "front") { frontT = 0; vel = 0; autoHold = t + 3; if (reduce) rot = 0; }
     if (reduce) apply(); else kick();
   }));
+})();
+
+/* =========================================================
+   v9 — fanzine: garabatos a mano, títulos riso, fotos
+   fotocopiadas con fecha de cámara, tacto y giroscopio
+   ========================================================= */
+(() => {
+  "use strict";
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };
+
+  /* ---- Biblioteca de garabatos (trazos a mano alzada) ---- */
+  const D = {
+    under:  { vb: "0 0 300 24", fit: "none", p: ["M3 15 C 40 7, 80 19, 128 12 S 220 5, 297 12"] },
+    under2: { vb: "0 0 300 28", fit: "none", p: ["M4 9 C 70 3, 160 15, 296 7", "M24 21 C 92 15, 170 24, 270 17"] },
+    under3: { vb: "0 0 300 26", fit: "none", p: ["M3 18 C 30 6, 52 6, 70 16 S 110 26, 138 14 S 190 4, 214 15 S 262 24, 297 10"] },
+    circle: { vb: "0 0 200 90", fit: "none", p: ["M38 18 C 82 2, 170 6, 190 36 C 206 64, 132 88, 76 82 C 22 76, 0 54, 14 32 C 24 16, 62 8, 112 10"] },
+    arrow:  { vb: "0 0 120 80", p: ["M6 8 C 22 44, 54 66, 104 62", "M104 62 L 84 52", "M104 62 L 90 78"] },
+    curl:   { vb: "0 0 100 100", p: ["M10 8 C 52 4, 78 30, 60 52 C 46 68, 26 54, 40 42 C 56 30, 84 52, 80 92", "M80 92 L 66 80", "M80 92 L 92 76"] },
+    crown:  { vb: "0 0 120 84", p: ["M16 66 L 10 26 L 38 48 L 60 12 L 82 46 L 110 24 L 104 66 L 14 67", "M12 74 C 40 79, 80 79, 108 73",
+              "M10 26 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0", "M60 12 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0", "M110 24 m -5 0 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0"] },
+    star:   { vb: "0 0 100 100", p: ["M50 7 L 61 39 L 95 40 L 67 60 L 78 93 L 50 73 L 22 92 L 33 60 L 6 41 L 40 38 L 52 10"] },
+  };
+  function doodle(kind, cls, opts = {}) {
+    const d = D[kind];
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", d.vb);
+    svg.setAttribute("class", `doodle ${cls || ""}`);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    if (d.fit) svg.setAttribute("preserveAspectRatio", d.fit);
+    const step = opts.step != null ? opts.step : 0.22;
+    d.p.forEach((pd, i) => {
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", pd);
+      path.setAttribute("pathLength", "1");
+      path.style.setProperty("--ddl", `${(opts.delay || 0) + i * step}s`);
+      if (i > 0 && kind !== "under2") path.style.setProperty("--dd", ".28s");
+      svg.appendChild(path);
+    });
+    if (opts.delay) svg.style.setProperty("--ddl", `${opts.delay}s`);
+    return svg;
+  }
+
+  // dibujar cuando aparece; temblar (boil) solo mientras está en pantalla
+  const drawIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      const el = en.target;
+      if (en.isIntersecting) {
+        if (!el.classList.contains("is-drawn") && !el.dataset.manual) el.classList.add("is-drawn");
+        if (!reduce) el.classList.add("is-live");
+      } else el.classList.remove("is-live");
+    });
+  }, { threshold: 0.4, rootMargin: "0px 0px -8% 0px" });
+  const watch = (svg) => { drawIO.observe(svg); return svg; };
+
+  /* ---- Encabezados: número en círculo, título que cae letra por letra, subrayado ---- */
+  if (!reduce) document.documentElement.classList.add("js-titles");
+  const unders = ["under", "under3", "under2"];
+  $$(".section__title").forEach((t, k) => {
+    const text = t.textContent;
+    t.setAttribute("aria-label", text);
+    const wrap = document.createElement("span");
+    wrap.setAttribute("aria-hidden", "true");
+    // letras agrupadas por palabra: así la línea solo se corta entre palabras
+    let i = 0;
+    text.split(/(\s+)/).forEach((part) => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { wrap.appendChild(document.createTextNode(" ")); i++; return; }
+      const wd = document.createElement("span");
+      wd.className = "wd";
+      [...part].forEach((ch) => {
+        const c = document.createElement("span");
+        c.className = "ch"; c.textContent = ch;
+        c.style.setProperty("--i", i);
+        c.style.setProperty("--cr", `${((i * 37) % 13) - 6}deg`);
+        wd.appendChild(c); i++;
+      });
+      wrap.appendChild(wd);
+    });
+    t.textContent = "";
+    t.appendChild(wrap);
+    const u = doodle(unders[k % unders.length], "doodle--under");
+    u.dataset.manual = "1";
+    u.style.setProperty("--ddl", `${0.25 + text.length * 0.032}s`);
+    t.appendChild(u);
+    drawIO.observe(u);
+  });
+  const titleIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("is-set");
+      const u = en.target.querySelector(".doodle");
+      if (u) u.classList.add("is-drawn");
+      titleIO.unobserve(en.target);
+    });
+  }, { threshold: 0.5 });
+  $$(".section__title").forEach((t) => titleIO.observe(t));
+
+  $$(".section__num").forEach((n) => {
+    const num = (n.textContent.match(/\d+/) || [""])[0];
+    n.textContent = num;
+    n.setAttribute("aria-hidden", "true");
+    n.appendChild(watch(doodle("circle", "doodle--circle", { delay: 0.1 })));
+  });
+
+  /* ---- Garabatos sueltos ---- */
+  $$("[data-doodle]").forEach((el) => {
+    const kind = el.dataset.doodle;
+    if (kind === "under") el.appendChild(watch(doodle("under3", "doodle--under", { delay: 0.5 })));
+    if (kind === "circle") el.appendChild(watch(doodle("circle", "doodle--circle", { delay: 0.3 })));
+  });
+  const avatarWin = $(".win--avatar");
+  if (avatarWin) {
+    avatarWin.appendChild(watch(doodle("crown", "doodle--crown", { delay: 1.1, step: 0.12 })));
+    const note = document.createElement("span");
+    note.className = "hero-note hero-note--yo";
+    note.setAttribute("aria-hidden", "true");
+    note.textContent = "yo";
+    note.appendChild(watch(doodle("arrow", "doodle--white", { delay: 1.5 })));
+    avatarWin.appendChild(note);
+  }
+  const hand = $(".contact__hand");
+  if (hand) hand.appendChild(watch(doodle("curl", "doodle--curl", { delay: 0.6 })));
+  const qStage = $(".quote__stage");
+  if (qStage) {
+    qStage.appendChild(watch(doodle("star", "doodle--star s-a", { delay: 0.2 })));
+    qStage.appendChild(watch(doodle("star", "doodle--star s-b", { delay: 0.6 })));
+  }
+
+  /* ---- Fotos: fotocopia + trama + fecha de cámara digital ---- */
+  const stampTxt = (() => {
+    try {
+      const d = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()).split("-");
+      return `'${d[0].slice(2)} ${d[1]} ${d[2]}`;
+    } catch (_) { return "'26 12 05"; }
+  })();
+  const shots = [];
+  $$(".sticker-frame img, .sticker img, .avatar__img img").forEach((img) => {
+    const w = document.createElement("span");
+    w.className = "xerox";
+    const st = img.closest(".sticker");
+    if ((st && [1, 4].includes($$(".desk .sticker").indexOf(st))) || img.closest(".card--web")) w.classList.add("xerox--red");
+    img.parentNode.insertBefore(w, img);
+    w.appendChild(img);
+    const stamp = document.createElement("span");
+    stamp.className = "stamp"; stamp.setAttribute("aria-hidden", "true"); stamp.textContent = stampTxt;
+    w.appendChild(stamp);
+    shots.push(w);
+  });
+  // "revelado" con flash la primera vez que aparece
+  if (!reduce) {
+    const shotIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const w = en.target;
+        w.classList.add("is-shot");
+        w.querySelector("img").addEventListener("animationend", () => w.classList.remove("is-shot"), { once: true });
+        shotIO.unobserve(w);
+      });
+    }, { threshold: 0.45 });
+    shots.forEach((w) => shotIO.observe(w));
+  }
+  // en el celu no hay hover: la foto toma color cuando pasa por el centro de la pantalla
+  if (touch) {
+    const colorIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => en.target.classList.toggle("is-color", en.isIntersecting));
+    }, { rootMargin: "-38% 0px -38% 0px" });
+    shots.forEach((w) => colorIO.observe(w));
+  }
+
+  /* ---- Tacto: onda al tocar + vibración cortita (Android) ---- */
+  let lastType = "mouse";
+  window.addEventListener("pointerdown", (e) => { lastType = e.pointerType; }, { passive: true, capture: true });
+  if (!reduce && document.body.animate) {
+    document.addEventListener("click", (e) => {
+      if (lastType !== "touch" || (!e.clientX && !e.clientY)) return;
+      const r = document.createElement("i");
+      r.className = "ring";
+      r.style.left = `${e.clientX}px`; r.style.top = `${e.clientY}px`;
+      document.body.appendChild(r);
+      r.animate([{ transform: "scale(.4)", opacity: 1 }, { transform: "scale(6)", opacity: 0 }],
+        { duration: 600, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" }).onfinish = () => r.remove();
+    });
+  }
+  $$("[data-copy], [data-skin], .btn, .tab").forEach((b) => b.addEventListener("click", () => { if (lastType === "touch") buzz(9); }));
+  $$(".sticker").forEach((s) => s.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") buzz(12); }));
+
+  /* ---- Moodboard: los stickers entran de a uno, como si los pegaran contra la pared ---- */
+  const deskEl = $("#desk");
+  if (deskEl && !reduce) {
+    const sts = $$(".sticker", deskEl);
+    deskEl.classList.add("pre-slap");
+    new IntersectionObserver(([en], obs) => {
+      if (!en.isIntersecting) return;
+      obs.disconnect();
+      deskEl.classList.remove("pre-slap");
+      sts.forEach((st, k) => {
+        st.style.setProperty("--k", k);
+        st.classList.add("is-slap");
+        const done = (e) => { if (e.animationName !== "tape") return; st.classList.remove("is-slap"); st.removeEventListener("animationend", done); };
+        st.addEventListener("animationend", done);
+      });
+    }, { threshold: 0.18 }).observe(deskEl);
+  }
+
+  /* ---- Hero: el título y el texto se quedan atrás al bajar (parallax) ---- */
+  if (!reduce) {
+    const brand = $(".hero__brand"), bottom = $(".hero__bottom");
+    let ticking = false;
+    const upd = () => {
+      ticking = false;
+      const y = window.scrollY, vh = window.innerHeight;
+      if (y > vh * 1.3) return;
+      const k = Math.min(y / vh, 1.3);
+      const tr = `translate3d(0, ${(y * 0.28).toFixed(1)}px, 0) scale(${(1 - k * 0.06).toFixed(4)})`;
+      if (brand) brand.style.transform = tr;
+      // en pantallas angostas el avatar está posicionado contra el hero: no se toca su contenedor
+      if (bottom && window.innerWidth > 820) { bottom.style.transform = `translate3d(0, ${(y * 0.1).toFixed(1)}px, 0)`; bottom.style.opacity = (1 - Math.min(k * 1.1, 0.85)).toFixed(3); }
+    };
+    window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+  }
 })();

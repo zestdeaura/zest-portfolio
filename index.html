@@ -10,9 +10,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=JetBrains+Mono:wght@300;400;600&family=Instrument+Serif:ital@0;1&family=Pirata+One&family=Permanent+Marker&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=9" />
 
   <!-- Vista previa al compartir el link (Discord, WhatsApp, Instagram...) -->
   <meta property="og:type" content="website" />
@@ -37,6 +37,12 @@
       <stop offset=".49" stop-color="#5d6478"/><stop offset=".53" stop-color="#1d2030"/>
       <stop offset=".62" stop-color="#a9b3cc"/><stop offset="1" stop-color="#eef1f8"/>
     </linearGradient>
+    <filter id="boil" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="1" result="t">
+        <animate attributeName="seed" values="1;4;7;10" dur="0.5s" repeatCount="indefinite" calcMode="discrete"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="3.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <filter id="rgbsplit" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
       <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
       <feOffset in="r" dx="-5" dy="0" result="r2"/>
@@ -49,7 +55,6 @@
   </svg>
 
   <!-- ===== Overlays globales ===== -->
-  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="noise" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
@@ -103,15 +108,17 @@
 
       <div class="sparks" aria-hidden="true"><svg class="spark" style="--x:8%;--y:22%;--sz:22px;--dl:0s"><use href="#star4"/></svg><svg class="spark" style="--x:46%;--y:18%;--sz:14px;--dl:1.2s"><use href="#star4"/></svg><svg class="spark" style="--x:92%;--y:30%;--sz:18px;--dl:0.6s"><use href="#star4"/></svg><svg class="spark" style="--x:36%;--y:58%;--sz:12px;--dl:2s"><use href="#star4"/></svg><svg class="spark" style="--x:70%;--y:64%;--sz:26px;--dl:0.3s"><use href="#star4"/></svg><svg class="spark" style="--x:18%;--y:48%;--sz:10px;--dl:1.6s"><use href="#star4"/></svg><svg class="spark" style="--x:60%;--y:10%;--sz:12px;--dl:2.4s"><use href="#star4"/></svg></div>
 
-      <h1 class="hero__title" aria-label="Zest">
-        <span class="glitch" data-text="ZEST"><span class="chrome">ZEST</span></span>
-      </h1>
-      <span class="hero__tag" aria-hidden="true">el zest</span>
+      <div class="hero__brand">
+        <h1 class="hero__title" aria-label="Zest">
+          <span class="glitch" data-text="ZEST"><span class="chrome">ZEST</span></span>
+        </h1>
+        <span class="hero__tag" aria-hidden="true">el zest</span>
+      </div>
 
       <div class="hero__bottom">
         <div class="hero__copy reveal">
           <div class="label-under mono" aria-hidden="true"><b>UNDER</b><span>011 · BUENOS AIRES<br/>contenido nocturno</span></div>
-          <p class="serif hero__lead">construyo mundos, páginas<br/>y eventos que pasan <em>de noche.</em></p>
+          <p class="hero__lead">construyo mundos, páginas<br/>y eventos que pasan <em class="hand" data-doodle="under">de noche.</em></p>
           <p class="mono hero__roles">
             <span class="typer" id="typer">builder</span><span class="caret"></span>
           </p>
@@ -172,7 +179,7 @@
 
       <div class="about__grid">
         <p class="about__text split-words">
-          Soy <strong>Zest</strong>, de Buenos Aires. Paso las noches levantando mapas bloque por bloque, escribiendo páginas que se sienten vivas y armando la lógica que hace que un evento <em>funcione</em>. Me muevo entre la construcción, el código y la comunidad: si hay un servidor que necesita un mundo, un evento o alguien que ponga orden, ahí estoy.
+          Soy <strong>Zest</strong>, de Buenos Aires. Paso las noches levantando mapas bloque por bloque, escribiendo páginas que se sienten vivas y armando la lógica que hace que un evento <em class="hand">funcione</em>. Me muevo entre la construcción, el código y la comunidad: si hay un servidor que necesita un mundo, un evento o alguien que ponga orden, ahí estoy.
         </p>
 
         <aside class="about__side">
@@ -205,7 +212,7 @@
       <header class="section__head reveal">
         <span class="mono section__num">02 /</span>
         <h2 class="section__title">lo que hago</h2>
-        <p class="section__sub mono">click en una tarjeta para abrir el archivo →</p>
+        <p class="section__sub mono">click en una tarjeta para abrir el <span class="nw">archivo →</span></p>
       </header>
 
       <div class="bento">
@@ -251,7 +258,7 @@
 
         <article class="card card--quote reveal" data-tilt>
           <div class="card__glow"></div>
-          <p class="serif card__quote">“todo lo que hago<br/>lo hago <em>a las 3 AM</em>.”</p>
+          <p class="card__quote">todo lo que hago<br/>lo hago <em data-doodle="circle">a las 3 AM</em>.</p>
           <span class="mono card__sign">— zest, probablemente</span>
         </article>
       </div>
@@ -262,7 +269,7 @@
       <header class="section__head reveal">
         <span class="mono section__num">03 /</span>
         <h2 class="section__title">mi skin</h2>
-        <p class="section__sub mono">arrastrá para girar · tocalo para que salude →</p>
+        <p class="section__sub mono">arrastrá para girar · tocalo para que <span class="nw">salude →</span></p>
       </header>
 
       <div class="skin__grid">
@@ -289,7 +296,7 @@
                 <div><dt>capas</dt><dd>base + exterior</dd></div>
               </dl>
             </div>
-            <p class="skin__note serif">así me ven cuando entro al server.</p>
+            <p class="skin__note hand">así me ven cuando entro al server.</p>
             <div class="skin__ctrls" role="group" aria-label="Controles de la skin">
               <button type="button" class="skin__btn" data-skin="walk" aria-pressed="false"><i>▶</i>caminar</button>
               <button type="button" class="skin__btn" data-skin="wave"><i>✦</i>saludar</button>
@@ -386,7 +393,7 @@
               <li><span>escenarios para eventos</span><div class="bar"><i style="--w:85%"></i></div><b>85</b></li>
               <li><span>terreno y paisajismo</span><div class="bar"><i style="--w:78%"></i></div><b>78</b></li>
             </ul>
-            <p class="tabnote serif">cada bloque tiene una razón de estar ahí.</p>
+            <p class="tabnote hand">cada bloque tiene una razón de estar ahí.</p>
           </div>
 
           <div class="tabpanel" role="tabpanel" id="tab-web" aria-labelledby="t-web" hidden>
@@ -396,7 +403,7 @@
               <li><span>JavaScript</span><div class="bar"><i style="--w:72%"></i></div><b>72</b></li>
               <li><span>diseño UI / responsive</span><div class="bar"><i style="--w:82%"></i></div><b>82</b></li>
             </ul>
-            <p class="tabnote serif">páginas que se sienten, no solo se ven.</p>
+            <p class="tabnote hand">páginas que se sienten, no solo se ven.</p>
           </div>
 
           <div class="tabpanel" role="tabpanel" id="tab-logic" aria-labelledby="t-logic" hidden>
@@ -404,7 +411,7 @@
               <div class="codewin__head mono"><span>events/bienvenida.yml</span><span class="ok">● válido</span></div>
               <pre class="code mono" id="codeType" aria-label="Ejemplo de configuración de ConditionalEvents"></pre>
             </div>
-            <p class="tabnote serif">condiciones, acciones y un poco de magia.</p>
+            <p class="tabnote hand">condiciones, acciones y un poco de magia.</p>
           </div>
 
           <div class="tabpanel" role="tabpanel" id="tab-comm" aria-labelledby="t-comm" hidden>
@@ -414,7 +421,7 @@
               <li><span>gestión de comunidad</span><div class="bar"><i style="--w:80%"></i></div><b>80</b></li>
               <li><span>resolución de conflictos</span><div class="bar"><i style="--w:84%"></i></div><b>84</b></li>
             </ul>
-            <p class="tabnote serif">el orden también es parte del diseño.</p>
+            <p class="tabnote hand">el orden también es parte del diseño.</p>
           </div>
         </div>
         <div class="win__foot mono"><span>4 módulos cargados</span><span id="tabStatus">build.cfg — OK</span></div>
@@ -424,14 +431,14 @@
     <div class="barbed" aria-hidden="true"></div>
     <!-- ===== FRASE ===== -->
     <section class="quote" id="quote" aria-label="Frase">
-      <div class="quote__rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      
       <div class="quote__stage">
-        <p class="mono quote__kicker">// frase de cabecera</p>
+        <p class="quote__kicker hand">frase de cabecera</p>
         <h2 class="quote__text" id="quoteText" aria-label="Tamo chelo">
           <span class="quote__line" data-line="TAMO">TAMO</span>
           <span class="quote__line quote__line--b" data-line="CHELO">CHELO</span>
         </h2>
-        <p class="quote__by"><span class="serif">— <em>El Noba</em></span><span class="mono">para cuando sale todo bien ✦</span></p>
+        <p class="quote__by"><span class="quote__who">— <em>El Noba</em></span><span class="mono">para cuando sale todo bien ✦</span></p>
       </div>
     </section>
 
@@ -445,7 +452,7 @@
 
       <div class="desk reveal" id="desk">
         <div class="desk__grid" aria-hidden="true"></div>
-        <p class="desk__bg serif" aria-hidden="true">noches<br/><em>largas</em></p>
+        <p class="desk__bg" aria-hidden="true">noches<br/><em>largas</em></p>
 
         <figure class="sticker" style="--x:28%;--y:4%;--r:5deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img6.png" alt="Gatito gris sacando la lengua" draggable="false" /><figcaption class="mono">blep.png</figcaption></figure>
         <figure class="sticker" style="--x:6%;--y:10%;--r:-8deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img5.png" alt="Gato con gorra de hélice" draggable="false" /><figcaption class="mono">jefe.png</figcaption></figure>
@@ -484,7 +491,7 @@
         <span class="mono section__num reveal">07 / contacto</span>
         <h2 class="contact__title reveal">
           <span>¿armamos</span>
-          <span class="serif"><em>algo juntos?</em></span>
+          <span class="contact__hand hand">algo juntos?</span>
         </h2>
         <p class="mono contact__sub reveal">mapas, webs, eventos o una comunidad que necesita orden. escribime.</p>
 
@@ -543,7 +550,7 @@
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/gl.js?v=8" defer></script>
-  <script src="js/main.js?v=8" defer></script>
+  <script src="js/gl.js?v=9" defer></script>
+  <script src="js/main.js?v=9" defer></script>
 </body>
 </html>
