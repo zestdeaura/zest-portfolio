@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEST — Builder · Web Dev · Buenos Aires</title>
+  <meta name="description" content="Zest — Builder, desarrollador web, lógica de eventos con ConditionalEvents, roleplayer y moderador. Buenos Aires, Argentina." />
+  <meta name="theme-color" content="#07070a" />
+  <link rel="icon" href="assets/img6.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=JetBrains+Mono:wght@300;400;600&family=Instrument+Serif:ital@0;1&family=Pirata+One&family=Permanent+Marker&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Vista previa al compartir el link (Discord, WhatsApp, Instagram...) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ZEST — Builder · Web Dev · Buenos Aires" />
+  <meta property="og:description" content="Builder, desarrollo web, lógica de eventos, roleplay y moderación. Under desde el 011." />
+  <meta property="og:image" content="https://zestdeaura.github.io/zest-portfolio/assets/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Si el navegador no corre JavaScript, la página igual se ve -->
+  <noscript><style>
+    .boot { display: none; } body.is-loading { overflow: auto; }
+    .reveal { opacity: 1; transform: none; } .hero__title .glitch { transform: none; }
+    .split-words .w { opacity: 1; filter: none; } .cursor { display: none; }
+    body, a, button { cursor: auto; }
+  </style></noscript>
+</head>
+<body class="is-loading">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="star4" viewBox="0 0 24 24"><path d="M12 0C12.9 8 16 11.1 24 12C16 12.9 12.9 16 12 24C11.1 16 8 12.9 0 12C8 11.1 11.1 8 12 0Z"/></symbol>
+  </svg>
+
+  <!-- ===== Overlays globales ===== -->
+  <div class="noise" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><i id="progress"></i></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span><span class="cursor__ring"><span class="cursor__label"></span></span></div>
+
+  <!-- ===== Boot screen ===== -->
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot__inner">
+      <pre class="boot__log" id="bootLog"></pre>
+      <div class="boot__bar"><span id="bootBar"></span></div>
+      <p class="boot__hint">[ click / enter para saltear ]</p>
+    </div>
+  </div>
+
+  <!-- ===== Nav ===== -->
+  <a class="skip mono" href="#about">saltar al contenido</a>
+
+  <header class="nav" id="nav">
+    <a href="#top" class="nav__logo" data-magnetic>
+      <span class="nav__logo-mark">Z</span><span class="nav__logo-text">zest<span class="blink">_</span></span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      <a href="#about" data-magnetic><span>01</span>sobre mí</a>
+      <a href="#roles" data-magnetic><span>02</span>roles</a>
+      <a href="#mixtape" data-magnetic><span>03</span>mixtape</a>
+      <a href="#skills" data-magnetic><span>04</span>skills</a>
+      <a href="#vibe" data-magnetic><span>05</span>vibe</a>
+      <a href="#contact" data-magnetic><span>06</span>contacto</a>
+    </nav>
+    <div class="nav__status">
+      <span class="rec"></span>
+      <span>BA <time id="baClock">--:--:--</time></span>
+    </div>
+    <button class="nav__burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="hero">
+      <div class="hero__grid" aria-hidden="true"></div>
+      <canvas class="hero__gl" id="gl" aria-hidden="true"></canvas>
+
+      <div class="hero__meta mono reveal">
+        <span>[ portfolio · vol. 1 ]</span>
+        <span>-34.6037° S / -58.3816° O</span>
+        <span>buenos aires, ar</span>
+      </div>
+
+      <div class="sparks" aria-hidden="true"><svg class="spark" style="--x:8%;--y:22%;--sz:22px;--dl:0s"><use href="#star4"/></svg><svg class="spark" style="--x:46%;--y:18%;--sz:14px;--dl:1.2s"><use href="#star4"/></svg><svg class="spark" style="--x:92%;--y:30%;--sz:18px;--dl:0.6s"><use href="#star4"/></svg><svg class="spark" style="--x:36%;--y:58%;--sz:12px;--dl:2s"><use href="#star4"/></svg><svg class="spark" style="--x:70%;--y:64%;--sz:26px;--dl:0.3s"><use href="#star4"/></svg><svg class="spark" style="--x:18%;--y:48%;--sz:10px;--dl:1.6s"><use href="#star4"/></svg><svg class="spark" style="--x:60%;--y:10%;--sz:12px;--dl:2.4s"><use href="#star4"/></svg></div>
+
+      <h1 class="hero__title" aria-label="Zest">
+        <span class="glitch" data-text="ZEST"><span class="chrome">ZEST</span></span>
+      </h1>
+      <span class="hero__tag" aria-hidden="true">el zest</span>
+
+      <div class="hero__bottom">
+        <div class="hero__copy reveal">
+          <div class="label-under mono" aria-hidden="true"><b>UNDER</b><span>011 · BUENOS AIRES<br/>contenido nocturno</span></div>
+          <p class="serif hero__lead">construyo mundos, páginas<br/>y eventos que pasan <em>de noche.</em></p>
+          <p class="mono hero__roles">
+            <span class="typer" id="typer">builder</span><span class="caret"></span>
+          </p>
+          <div class="hero__ctas">
+            <a href="#roles" class="btn btn--primary" data-magnetic><span>ver lo que hago</span><i>↘</i></a>
+            <a href="#contact" class="btn btn--ghost" data-magnetic><span>hablemos</span><i>→</i></a>
+          </div>
+        </div>
+
+        <!-- Avatar en ventana estilo OS clásico -->
+        <div class="win win--avatar reveal" data-tilt data-cursor="zest.exe">
+          <svg class="badge" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="badgeCircle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+            <circle cx="60" cy="60" r="58" class="badge__bg"/>
+            <text><textPath href="#badgeCircle">builder ✦ web dev ✦ eventos ✦ roleplay ✦ </textPath></text>
+            <text x="60" y="69" text-anchor="middle" class="badge__z">Z</text>
+          </svg>
+          <div class="win__bar">
+            <span class="win__title">◆ avatar.exe</span>
+            <span class="win__btns"><i>_</i><i>□</i><i>×</i></span>
+          </div>
+          <div class="win__body avatar">
+            <div class="avatar__img glitch-img">
+              <img src="assets/img6.png" alt="Avatar de Zest: gatito gris sacando la lengua" width="736" height="736" />
+            </div>
+            <div class="avatar__hud mono">
+              <span>ID: ZEST</span>
+              <span class="ok">● ONLINE</span>
+            </div>
+          </div>
+          <div class="win__foot mono"><span>mood: nocturno</span><span>100%</span></div>
+        </div>
+      </div>
+
+      <a href="#about" class="hero__scroll mono" aria-label="Bajar">scroll <span>↓</span></a>
+    </section>
+
+    <!-- ===== MARQUEE ===== -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__track">
+        <span>BUILDER</span><b>✦</b><span>WEB DEV</span><b>✦</b><span>CONDITIONALEVENTS</span><b>✦</b><span>ROLEPLAY</span><b>✦</b><span>MODERACIÓN</span><b>✦</b><span>HTML · CSS · JS</span><b>✦</b><span>BUENOS AIRES</span><b>✦</b>
+        <span>BUILDER</span><b>✦</b><span>WEB DEV</span><b>✦</b><span>CONDITIONALEVENTS</span><b>✦</b><span>ROLEPLAY</span><b>✦</b><span>MODERACIÓN</span><b>✦</b><span>HTML · CSS · JS</span><b>✦</b><span>BUENOS AIRES</span><b>✦</b>
+      </div>
+    </div>
+    <div class="marquee marquee--rev" aria-hidden="true">
+      <div class="marquee__track">
+        <span>desde el 011</span><i>✦</i><span>under desde el día uno</span><i>✦</i><span>insomnio creativo</span><i>✦</i><span>tamo chelo</span><i>✦</i><span>hecho a mano en el barrio</span><i>✦</i><span>bajo la luz del monitor</span><i>✦</i>
+        <span>desde el 011</span><i>✦</i><span>under desde el día uno</span><i>✦</i><span>insomnio creativo</span><i>✦</i><span>tamo chelo</span><i>✦</i><span>hecho a mano en el barrio</span><i>✦</i><span>bajo la luz del monitor</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ===== ABOUT ===== -->
+    <section class="section about" id="about">
+      <header class="section__head reveal">
+        <span class="mono section__num">01 /</span>
+        <h2 class="section__title">sobre mí</h2>
+      </header>
+
+      <div class="about__grid">
+        <p class="about__text split-words">
+          Soy <strong>Zest</strong>, de Buenos Aires. Paso las noches levantando mapas bloque por bloque, escribiendo páginas que se sienten vivas y armando la lógica que hace que un evento <em>funcione</em>. Me muevo entre la construcción, el código y la comunidad: si hay un servidor que necesita un mundo, un evento o alguien que ponga orden, ahí estoy.
+        </p>
+
+        <aside class="about__side">
+          <div class="cube-wrap reveal" id="cubeWrap" data-cursor="girar">
+            <div class="cube-shadow" aria-hidden="true"></div>
+            <div class="cube" id="cube" aria-label="Cubo 3D con las mascotas de Zest" role="img"><div class="cube__face f1"><img loading="lazy" decoding="async" src="assets/img6.png" alt="" draggable="false" /></div><div class="cube__face f2"><img loading="lazy" decoding="async" src="assets/img5.png" alt="" draggable="false" /></div><div class="cube__face f3"><img loading="lazy" decoding="async" src="assets/img1.png" alt="" draggable="false" /></div><div class="cube__face f4"><img loading="lazy" decoding="async" src="assets/img2.png" alt="" draggable="false" /></div><div class="cube__face f5"><img loading="lazy" decoding="async" src="assets/img3.png" alt="" draggable="false" /></div><div class="cube__face f6"><img loading="lazy" decoding="async" src="assets/img4.png" alt="" draggable="false" /></div></div>
+            <span class="mono cube__hint">↻ arrastrá para girar el cubo</span>
+          </div>
+          <div class="win win--sm reveal">
+            <div class="win__bar"><span class="win__title">◆ ficha.txt</span><span class="win__btns"><i>×</i></span></div>
+            <dl class="win__body ficha mono">
+              <div><dt>alias</dt><dd>Zest</dd></div>
+              <div><dt>base</dt><dd>Buenos Aires, AR</dd></div>
+              <div><dt>zona</dt><dd>GMT-3</dd></div>
+              <div><dt>horario</dt><dd>nocturno</dd></div>
+              <div><dt>estado</dt><dd class="ok">disponible para proyectos</dd></div>
+            </dl>
+          </div>
+          <ul class="stats reveal">
+            <li><b data-count="4">0</b><span>roles activos</span></li>
+            <li><b data-count="24" data-suffix="/7">0</b><span>en modo creativo</span></li>
+            <li><b data-count="100" data-suffix="%">0</b><span>hecho a mano</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===== ROLES (bento) ===== -->
+    <section class="section roles" id="roles">
+      <header class="section__head reveal">
+        <span class="mono section__num">02 /</span>
+        <h2 class="section__title">lo que hago</h2>
+        <p class="section__sub mono">click en una tarjeta para abrir el archivo →</p>
+      </header>
+
+      <div class="bento">
+        <article class="card card--builder reveal" data-tilt data-modal="builder" data-cursor="abrir" tabindex="0" role="button" aria-label="Abrir detalle: Builder">
+          <div class="card__glow"></div>
+          <div class="card__top mono"><span>role_01</span><span>[ builder.exe ]</span></div>
+          <h3 class="card__title">Builder</h3>
+          <p class="card__desc">Construcción y diseño de entornos y mapas. Ciudades, lobbies, escenarios para eventos: espacios con atmósfera y propósito.</p>
+          <div class="card__tags mono"><span>mapas</span><span>lobbies</span><span>terraform</span><span>detalle</span></div>
+          <div class="voxels" id="voxels" aria-hidden="true"><div class="voxels__scene" id="voxScene"></div></div>
+          <figure class="card__pet sticker-frame"><img src="assets/img4.png" alt="Perro blanco con sombrero vaquero en el pasto" loading="lazy" /></figure>
+        </article>
+
+        <article class="card card--web reveal" data-tilt data-modal="web" data-cursor="abrir" tabindex="0" role="button" aria-label="Abrir detalle: Desarrollo Web">
+          <div class="card__glow"></div>
+          <div class="card__top mono"><span>role_02</span><span>[ web.dev ]</span></div>
+          <h3 class="card__title">Desarrollo Web</h3>
+          <p class="card__desc">Páginas a medida, rápidas y con identidad. Interfaces con animación, interacción y cero plantillas aburridas.</p>
+          <div class="card__code mono" aria-hidden="true">
+            <span class="c-k">const</span> zest = <span class="c-s">'online'</span>;<br/>
+            render(<span class="c-f">vibe</span>);
+          </div>
+          <figure class="card__pet sticker-frame"><img src="assets/img2.png" alt="Perro con lentes, modo programador" loading="lazy" /></figure>
+        </article>
+
+        <article class="card card--events reveal" data-tilt data-modal="events" data-cursor="abrir" tabindex="0" role="button" aria-label="Abrir detalle: Lógica de eventos">
+          <div class="card__glow"></div>
+          <div class="card__top mono"><span>role_03</span><span>[ events.yml ]</span></div>
+          <h3 class="card__title">Lógica de Eventos</h3>
+          <p class="card__desc">Configuración con <strong>ConditionalEvents</strong>: condiciones, acciones y flujos. Aprendiz avanzado, escuchando cada evento.</p>
+          <div class="card__level mono"><span>nivel</span><div class="bar"><i style="--w:78%"></i></div><span>avanzado</span></div>
+          <figure class="card__pet sticker-frame"><img src="assets/img1.png" alt="Cachorro con auriculares: event listener" loading="lazy" /></figure>
+        </article>
+
+        <article class="card card--rp reveal" data-tilt data-modal="rp" data-cursor="abrir" tabindex="0" role="button" aria-label="Abrir detalle: Roleplay y Moderación">
+          <div class="card__glow"></div>
+          <div class="card__top mono"><span>role_04</span><span>[ sheriff.cfg ]</span></div>
+          <h3 class="card__title">Roleplay &amp; Moderación</h3>
+          <p class="card__desc">Roleplayer y moderador de eventos y comunidades. Narrativa, orden y buena onda: el sheriff del servidor.</p>
+          <div class="card__tags mono"><span>rp</span><span>eventos</span><span>comunidad</span><span>staff</span></div>
+          <figure class="card__pet sticker-frame"><img src="assets/img3.png" alt="Perro blanco con sombrero vaquero, el sheriff" loading="lazy" /></figure>
+        </article>
+
+        <article class="card card--quote reveal" data-tilt>
+          <div class="card__glow"></div>
+          <p class="serif card__quote">“todo lo que hago<br/>lo hago <em>a las 3 AM</em>.”</p>
+          <span class="mono card__sign">— zest, probablemente</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== MIXTAPE (CD 3D) ===== -->
+    <div class="barbed" aria-hidden="true"></div>
+    <section class="section mixtape" id="mixtape">
+      <div class="mixtape__grid">
+        <div class="mixtape__copy">
+          <header class="section__head reveal">
+            <span class="mono section__num">03 /</span>
+            <h2 class="section__title">mixtape</h2>
+          </header>
+          <p class="mixtape__goth reveal">Under 011, vol. 1</p>
+          <p class="mixtape__text reveal">Todo lo que hago, prensado en un disco. Cada rol es un track: dale vuelta la caja para ver el tracklist y hacé click en un tema para ir directo.</p>
+          <div class="hero__ctas reveal">
+            <button class="btn btn--primary" id="flipCase" data-magnetic><span>dar vuelta</span><i>↻</i></button>
+            <button class="btn btn--ghost" id="listenBtn" data-magnetic><span>escuchar</span><i>▶</i></button>
+          </div>
+          <p class="mono mixtape__hint reveal">arrastrá la caja para girarla en 3D</p>
+        </div>
+
+        <div class="case-stage reveal" id="caseStage" data-cursor="girar">
+          <div class="case" id="case">
+            <div class="disc" aria-hidden="true"><div class="disc__spin"><div class="disc__label"><img loading="lazy" decoding="async" src="assets/img6.png" alt="" /></div></div></div>
+            <div class="case__face case__front">
+              <img loading="lazy" decoding="async" class="case__art" src="assets/img6.png" alt="Portada del mixtape de Zest: gatito gris" />
+              <div class="case__overlay">
+                <span class="case__title">Zest</span>
+                <span class="case__sub mono">UNDER 011 · VOL. 1</span>
+                <svg class="case__star s1"><use href="#star4"/></svg>
+                <svg class="case__star s2"><use href="#star4"/></svg>
+                <span class="case__sticker mono">incluye<br/><b>tamo chelo</b></span>
+              </div>
+            </div>
+            <div class="case__face case__back">
+              <span class="case__back-title">Tracklist</span>
+              <ol class="tracklist mono">
+                <li><a href="#top"><span>01</span>intro (zest_os)<em>0:42</em></a></li>
+                <li><a href="#roles"><span>02</span>builder<em>3:14</em></a></li>
+                <li><a href="#roles"><span>03</span>web.dev<em>2:58</em></a></li>
+                <li><a href="#skills"><span>04</span>eventos.yml<em>3:33</em></a></li>
+                <li><a href="#roles"><span>05</span>sheriff (rp &amp; mod)<em>2:47</em></a></li>
+                <li><a href="#quote"><span>06</span>tamo chelo (interludio)<em>1:11</em></a></li>
+                <li><a href="#vibe"><span>07</span>3 AM en el 011<em>4:03</em></a></li>
+                <li><a href="#contact"><span>08</span>outro / contacto<em>2:20</em></a></li>
+              </ol>
+              <span class="case__barcode" aria-hidden="true"></span>
+              <span class="mono case__credits">todos los temas prod. zest · grabado de noche en BA</span>
+            </div>
+            <div class="case__face case__spine"><span>ZEST ✦ UNDER 011 ✦ VOL. 1</span></div>
+            <div class="case__face case__side"></div>
+            <div class="case__face case__top"></div>
+            <div class="case__face case__bottom"></div>
+          </div>
+          <div class="case-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SKILLS (ventana con pestañas) ===== -->
+    <section class="section skills" id="skills">
+      <header class="section__head reveal">
+        <span class="mono section__num">04 /</span>
+        <h2 class="section__title">skills.cfg</h2>
+      </header>
+
+      <div class="win win--lg reveal">
+        <div class="win__bar">
+          <span class="win__title">◆ C:\ZEST\skills.cfg</span>
+          <span class="win__btns"><i>_</i><i>□</i><i>×</i></span>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Categorías de skills">
+          <button role="tab" class="tab is-active" aria-selected="true" aria-controls="tab-build" id="t-build">build</button>
+          <button role="tab" class="tab" aria-selected="false" aria-controls="tab-web" id="t-web">web</button>
+          <button role="tab" class="tab" aria-selected="false" aria-controls="tab-logic" id="t-logic">logic</button>
+          <button role="tab" class="tab" aria-selected="false" aria-controls="tab-comm" id="t-comm">community</button>
+        </div>
+
+        <div class="win__body tabpanels">
+          <div class="tabpanel is-active" role="tabpanel" id="tab-build" aria-labelledby="t-build">
+            <ul class="meters mono">
+              <li><span>diseño de mapas</span><div class="bar"><i style="--w:90%"></i></div><b>90</b></li>
+              <li><span>ambientación / atmósfera</span><div class="bar"><i style="--w:88%"></i></div><b>88</b></li>
+              <li><span>escenarios para eventos</span><div class="bar"><i style="--w:85%"></i></div><b>85</b></li>
+              <li><span>terreno y paisajismo</span><div class="bar"><i style="--w:78%"></i></div><b>78</b></li>
+            </ul>
+            <p class="tabnote serif">cada bloque tiene una razón de estar ahí.</p>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="tab-web" aria-labelledby="t-web" hidden>
+            <ul class="meters mono">
+              <li><span>HTML semántico</span><div class="bar"><i style="--w:90%"></i></div><b>90</b></li>
+              <li><span>CSS / animación</span><div class="bar"><i style="--w:86%"></i></div><b>86</b></li>
+              <li><span>JavaScript</span><div class="bar"><i style="--w:72%"></i></div><b>72</b></li>
+              <li><span>diseño UI / responsive</span><div class="bar"><i style="--w:82%"></i></div><b>82</b></li>
+            </ul>
+            <p class="tabnote serif">páginas que se sienten, no solo se ven.</p>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="tab-logic" aria-labelledby="t-logic" hidden>
+            <div class="codewin">
+              <div class="codewin__head mono"><span>events/bienvenida.yml</span><span class="ok">● válido</span></div>
+              <pre class="code mono" id="codeType" aria-label="Ejemplo de configuración de ConditionalEvents"></pre>
+            </div>
+            <p class="tabnote serif">condiciones, acciones y un poco de magia.</p>
+          </div>
+
+          <div class="tabpanel" role="tabpanel" id="tab-comm" aria-labelledby="t-comm" hidden>
+            <ul class="meters mono">
+              <li><span>roleplay / narrativa</span><div class="bar"><i style="--w:92%"></i></div><b>92</b></li>
+              <li><span>moderación de eventos</span><div class="bar"><i style="--w:88%"></i></div><b>88</b></li>
+              <li><span>gestión de comunidad</span><div class="bar"><i style="--w:80%"></i></div><b>80</b></li>
+              <li><span>resolución de conflictos</span><div class="bar"><i style="--w:84%"></i></div><b>84</b></li>
+            </ul>
+            <p class="tabnote serif">el orden también es parte del diseño.</p>
+          </div>
+        </div>
+        <div class="win__foot mono"><span>4 módulos cargados</span><span id="tabStatus">build.cfg — OK</span></div>
+      </div>
+    </section>
+
+    <div class="barbed" aria-hidden="true"></div>
+    <!-- ===== FRASE ===== -->
+    <section class="quote" id="quote" aria-label="Frase">
+      <div class="quote__rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="quote__stage">
+        <p class="mono quote__kicker">// frase de cabecera</p>
+        <h2 class="quote__text" id="quoteText" aria-label="Tamo chelo">
+          <span class="quote__line" data-line="TAMO">TAMO</span>
+          <span class="quote__line quote__line--b" data-line="CHELO">CHELO</span>
+        </h2>
+        <p class="quote__by"><span class="serif">— <em>El Noba</em></span><span class="mono">para cuando sale todo bien ✦</span></p>
+      </div>
+    </section>
+
+    <!-- ===== VIBE / MOODBOARD ===== -->
+    <section class="section vibe" id="vibe">
+      <header class="section__head reveal">
+        <span class="mono section__num">05 /</span>
+        <h2 class="section__title">vibe / moodboard</h2>
+        <p class="section__sub mono">arrastrá los stickers. doble click = random.</p>
+      </header>
+
+      <div class="desk reveal" id="desk">
+        <div class="desk__grid" aria-hidden="true"></div>
+        <p class="desk__bg serif" aria-hidden="true">noches<br/><em>largas</em></p>
+
+        <figure class="sticker" style="--x:28%;--y:4%;--r:5deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img6.png" alt="Gatito gris sacando la lengua" draggable="false" /><figcaption class="mono">blep.png</figcaption></figure>
+        <figure class="sticker" style="--x:6%;--y:10%;--r:-8deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img5.png" alt="Gato con gorra de hélice" draggable="false" /><figcaption class="mono">jefe.png</figcaption></figure>
+        <figure class="sticker" style="--x:30%;--y:44%;--r:6deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img2.png" alt="Perro con lentes" draggable="false" /><figcaption class="mono">debugging.png</figcaption></figure>
+        <figure class="sticker" style="--x:52%;--y:6%;--r:-4deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img3.png" alt="Perro sheriff" draggable="false" /><figcaption class="mono">sheriff.png</figcaption></figure>
+        <figure class="sticker" style="--x:50%;--y:50%;--r:9deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img4.png" alt="Perro vaquero feliz" draggable="false" /><figcaption class="mono">deploy_ok.png</figcaption></figure>
+        <figure class="sticker" style="--x:10%;--y:56%;--r:4deg" data-cursor="drag"><img loading="lazy" decoding="async" src="assets/img1.png" alt="Cachorro con auriculares" draggable="false" /><figcaption class="mono">on_air.png</figcaption></figure>
+
+        <!-- Reproductor: playlist de Spotify -->
+        <div class="player win win--sm" id="player">
+          <div class="win__bar"><span class="win__title">◆ zest.amp</span><span class="win__btns"><i>_</i><i>×</i></span></div>
+          <div class="win__body player__body">
+            <div class="player__cover"><img src="assets/img1.png" alt="" loading="lazy" decoding="async" /></div>
+            <div class="player__info mono">
+              <span class="player__label"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>playlist</span>
+              <span class="player__track">playlist de zest</span>
+              <span class="player__artist" id="playerStatus">temas para la noche</span>
+            </div>
+            <div class="player__spotify" id="playerSpotify"><div id="spotifyEmbed"></div></div>
+            <a class="player__fallback mono" id="spotifyLink" href="https://open.spotify.com/playlist/2QDxV22RaMg5BeX5NqjyGs" target="_blank" rel="noopener" data-magnetic><span>▶</span>escuchar en spotify ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONTACT ===== -->
+    <section class="section contact" id="contact">
+      <div class="contact__inner">
+        <span class="mono section__num reveal">06 / contacto</span>
+        <h2 class="contact__title reveal">
+          <span>¿armamos</span>
+          <span class="serif"><em>algo juntos?</em></span>
+        </h2>
+        <p class="mono contact__sub reveal">mapas, webs, eventos o una comunidad que necesita orden. escribime.</p>
+
+        <div class="contact__links reveal">
+          <button class="clink" data-copy="zest_16" data-magnetic data-cursor="copiar">
+            <span class="clink__ico" aria-hidden="true">◆</span>
+            <span class="clink__txt"><span class="mono clink__k">discord</span><span class="clink__v">zest_16</span></span><i>⧉</i>
+          </button>
+          <a class="clink" href="mailto:zkcat17@gmail.com" data-copy="zkcat17@gmail.com" data-magnetic data-cursor="escribir">
+            <span class="clink__ico" aria-hidden="true">✉</span>
+            <span class="clink__txt"><span class="mono clink__k">email</span><span class="clink__v">zkcat17@gmail.com</span></span><i>↗</i>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__sign" aria-hidden="true"><span>zest</span></div>
+    <div class="footer__row mono">
+      <span>© <span id="year">2026</span> zest ✦ under 011</span>
+      <span>hecho a mano en buenos aires · <time id="baClock2">--:--</time></span>
+      <a href="#top" data-magnetic>volver arriba ↑</a>
+    </div>
+  </footer>
+
+  <!-- ===== Modal Y2K ===== -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal__backdrop" data-close></div>
+    <div class="win modal__win" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="win__bar">
+        <span class="win__title" id="modalBarTitle">◆ archivo.exe</span>
+        <span class="win__btns"><i>_</i><i>□</i><button data-close aria-label="Cerrar">×</button></span>
+      </div>
+      <div class="win__body modal__body">
+        <figure class="modal__img"><img id="modalImg" src="" alt="" /></figure>
+        <div class="modal__content">
+          <span class="mono modal__kicker" id="modalKicker"></span>
+          <h3 class="modal__title" id="modalTitle"></h3>
+          <p class="modal__text" id="modalText"></p>
+          <ul class="modal__list mono" id="modalList"></ul>
+        </div>
+      </div>
+      <div class="win__foot mono"><span>esc para cerrar</span><span class="ok">● cargado</span></div>
+    </div>
+  </div>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script src="js/gl.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>

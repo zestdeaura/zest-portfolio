@@ -1,0 +1,819 @@
+/* =========================================================
+   ZEST — portfolio · main.js
+   Vanilla JS + Lenis (opcional, vía CDN)
+   ========================================================= */
+(() => {
+  "use strict";
+
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---------------------------------------------------------
+     1. Boot screen
+     --------------------------------------------------------- */
+  const boot = $("#boot");
+  const bootLog = $("#bootLog");
+  const bootBar = $("#bootBar");
+  let bootDone = false;
+
+  const bootLines = [
+    "ZEST_OS v2.6 — (c) buenos aires",
+    "<span class='hl'>&gt;</span> verificando memoria .......... <span class='okc'>OK</span>",
+    "<span class='hl'>&gt;</span> cargando builder.exe ......... <span class='okc'>OK</span>",
+    "<span class='hl'>&gt;</span> montando web.dev ............. <span class='okc'>OK</span>",
+    "<span class='hl'>&gt;</span> parseando events.yml ......... <span class='okc'>OK</span>",
+    "<span class='hl'>&gt;</span> sheriff.cfg en línea ......... <span class='okc'>OK</span>",
+    "<span class='hl'>&gt;</span> ubicación: -34.6037, -58.3816",
+    "<span class='hl'>&gt;</span> modo: <span class='hl'>nocturno</span>",
+  ];
+
+  function finishBoot() {
+    if (bootDone) return;
+    bootDone = true;
+    bootBar.style.width = "100%";
+    boot.classList.add("is-done");
+    document.body.classList.remove("is-loading");
+    setTimeout(() => document.body.classList.add("is-ready"), 120);
+    try { sessionStorage.setItem("zest-booted", "1"); } catch (_) {}
+  }
+
+  function runBoot() {
+    const fast = reduceMotion || (() => { try { return sessionStorage.getItem("zest-booted"); } catch (_) { return null; } })();
+    if (fast) { bootLog.innerHTML = bootLines.slice(0, 2).join("\n"); setTimeout(finishBoot, 250); return; }
+    let i = 0;
+    const step = () => {
+      if (bootDone) return;
+      bootLog.innerHTML = bootLines.slice(0, i + 1).join("\n");
+      bootBar.style.width = `${((i + 1) / bootLines.length) * 100}%`;
+      i++;
+      if (i < bootLines.length) setTimeout(step, 150 + Math.random() * 120);
+      else setTimeout(finishBoot, 420);
+    };
+    step();
+  }
+  boot.addEventListener("click", finishBoot);
+  window.addEventListener("keydown", (e) => { if (!bootDone && (e.key === "Enter" || e.key === "Escape" || e.key === " ")) finishBoot(); });
+  runBoot();
+
+  /* ---------------------------------------------------------
+     2. Smooth scroll (Lenis si está disponible)
+     --------------------------------------------------------- */
+  let lenis = null;
+  function initLenis() {
+    if (reduceMotion || typeof window.Lenis !== "function") return;
+    lenis = new window.Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+  }
+  window.addEventListener("load", initLenis);
+
+  // Anclas internas
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute("href");
+    const target = id === "#top" ? document.body : $(id);
+    if (!target) return;
+    e.preventDefault();
+    closeMenu();
+    if (lenis) lenis.scrollTo(target, { offset: id === "#top" ? 0 : -20 });
+    else target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  });
+
+  /* ---------------------------------------------------------
+     3. Reloj Buenos Aires
+     --------------------------------------------------------- */
+  const clockEls = [$("#baClock"), $("#baClock2")];
+  const fmt = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const tick = () => { const t = fmt.format(new Date()); clockEls[0].textContent = t; clockEls[1].textContent = t.slice(0, 5); };
+  tick(); setInterval(tick, 1000);
+  $("#year").textContent = new Date().getFullYear();
+
+  /* ---------------------------------------------------------
+     4. Typer (roles en el hero)
+     --------------------------------------------------------- */
+  const typer = $("#typer");
+  const roles = ["builder", "desarrollador web", "lógica de eventos // ConditionalEvents", "roleplayer", "moderador de comunidades"];
+  (function typeLoop() {
+    if (reduceMotion) { typer.textContent = roles.join(" · "); return; }
+    let r = 0, c = roles[0].length, deleting = true;
+    const loop = () => {
+      const word = roles[r];
+      if (deleting) {
+        c--;
+        if (c <= 0) { deleting = false; r = (r + 1) % roles.length; }
+      } else {
+        c++;
+        if (c >= roles[r].length) { deleting = true; typer.textContent = roles[r]; return setTimeout(loop, 1800); }
+      }
+      typer.textContent = roles[r].slice(0, Math.max(0, c));
+      setTimeout(loop, deleting ? 35 : 70);
+    };
+    setTimeout(loop, 2200);
+  })();
+
+  /* ---------------------------------------------------------
+     5. Reveal on scroll (+ stagger)
+     --------------------------------------------------------- */
+  $$(".bento, .contact__inner, .about__side").forEach((group) => {
+    $$(".reveal", group).forEach((el, i) => el.style.setProperty("--d", `${i * 0.08}s`));
+  });
+
+  const revealIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("is-in");
+      revealIO.unobserve(en.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+  $$(".reveal").forEach((el) => revealIO.observe(el));
+
+  /* Contadores */
+  const countIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      const el = en.target, end = +el.dataset.count, suf = el.dataset.suffix || "";
+      const t0 = performance.now(), dur = 1400;
+      const run = (now) => {
+        const p = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(end * e) + suf;
+        if (p < 1) requestAnimationFrame(run);
+      };
+      requestAnimationFrame(run);
+      countIO.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+  $$("[data-count]").forEach((el) => countIO.observe(el));
+
+  /* ---------------------------------------------------------
+     6. Texto "sobre mí" que se ilumina palabra por palabra
+     --------------------------------------------------------- */
+  const splitEl = $(".split-words");
+  const words = [];
+  (function splitWords(node) {
+    [...node.childNodes].forEach((child) => {
+      if (child.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        child.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const s = document.createElement("span"); s.className = "w"; s.textContent = part;
+          frag.appendChild(s); words.push(s);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === 1) {
+        splitWords(child);
+      }
+    });
+  })(splitEl);
+
+  let lastLit = -1;
+  function updateWords() {
+    const r = splitEl.getBoundingClientRect(), vh = window.innerHeight;
+    const p = clamp((vh * 0.85 - r.top) / (r.height + vh * 0.35), 0, 1);
+    const n = Math.round(p * words.length);
+    if (n === lastLit) return;
+    words.forEach((w, i) => w.classList.toggle("is-in", i < n));
+    lastLit = n;
+  }
+
+  /* ---------------------------------------------------------
+     7. Nav: ocultar al bajar, link activo, menú móvil
+     --------------------------------------------------------- */
+  const nav = $("#nav");
+  const burger = $("#burger");
+  let lastY = 0;
+
+  function onScroll() {
+    const y = window.scrollY;
+    nav.classList.toggle("is-scrolled", y > 30);
+    if (!nav.classList.contains("is-open")) nav.classList.toggle("is-hidden", y > lastY && y > 400);
+    lastY = y;
+    updateWords();
+  }
+  let scrollTicking = false;
+  window.addEventListener("scroll", () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => { onScroll(); scrollTicking = false; });
+  }, { passive: true });
+  onScroll();
+
+  const navLinks = $$(".nav__links a");
+  const sectionIO = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${en.target.id}`));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  $$("main section[id]").forEach((s) => sectionIO.observe(s));
+
+  function closeMenu() { nav.classList.remove("is-open"); burger.setAttribute("aria-expanded", "false"); }
+  burger.addEventListener("click", () => {
+    const open = !nav.classList.contains("is-open");
+    nav.classList.toggle("is-open", open);
+    nav.classList.remove("is-hidden");
+    burger.setAttribute("aria-expanded", String(open));
+  });
+
+  /* ---------------------------------------------------------
+     8. Cursor personalizado
+     --------------------------------------------------------- */
+  const cursor = $(".cursor");
+  const dot = $(".cursor__dot");
+  const ring = $(".cursor__ring");
+  const label = $(".cursor__label");
+  const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
+  const ringPos = { x: mouse.x, y: mouse.y };
+
+  if (finePointer) {
+    window.addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; cursor.classList.remove("is-hidden"); }, { passive: true });
+    document.addEventListener("pointerleave", () => cursor.classList.add("is-hidden"));
+    window.addEventListener("pointerdown", () => cursor.classList.add("is-down"));
+    window.addEventListener("pointerup", () => cursor.classList.remove("is-down"));
+
+    document.addEventListener("pointerover", (e) => {
+      const t = e.target.closest("[data-cursor], a, button, [role='button'], .tab");
+      if (!t) { cursor.classList.remove("is-hover", "is-label"); return; }
+      const txt = t.dataset.cursor;
+      cursor.classList.toggle("is-label", !!txt);
+      cursor.classList.toggle("is-hover", !txt);
+      if (txt) label.textContent = txt;
+    });
+
+    const renderCursor = () => {
+      ringPos.x = lerp(ringPos.x, mouse.x, 0.18);
+      ringPos.y = lerp(ringPos.y, mouse.y, 0.18);
+      dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`;
+      ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
+      requestAnimationFrame(renderCursor);
+    };
+    requestAnimationFrame(renderCursor);
+  }
+
+  /* ---------------------------------------------------------
+     9. Botones magnéticos
+     --------------------------------------------------------- */
+  if (finePointer && !reduceMotion) {
+    $$("[data-magnetic]").forEach((el) => {
+      const strength = el.classList.contains("btn") || el.classList.contains("clink") ? 0.28 : 0.4;
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) * strength;
+        const y = (e.clientY - (r.top + r.height / 2)) * strength;
+        el.style.transition = "transform .15s ease-out";
+        el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      });
+      el.addEventListener("pointerleave", () => {
+        el.style.transition = "transform .6s cubic-bezier(.22,1,.36,1)";
+        el.style.transform = "";
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     10. Tilt 3D + brillo que sigue al cursor
+     --------------------------------------------------------- */
+  $$("[data-tilt]").forEach((el) => {
+    const max = el.classList.contains("win--avatar") ? 12 : 7;
+    let raf = null, tx = 0, ty = 0;
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      el.style.setProperty("--mx", `${px * 100}%`);
+      el.style.setProperty("--my", `${py * 100}%`);
+      if (!finePointer || reduceMotion) return;
+      if (el.classList.contains("reveal") && !el.classList.contains("is-in")) return;
+      tx = (0.5 - py) * max; ty = (px - 0.5) * max;
+      if (!raf) raf = requestAnimationFrame(() => {
+        el.style.transform = `perspective(900px) rotateX(${tx}deg) rotateY(${ty}deg)`;
+        raf = null;
+      });
+    });
+    el.addEventListener("pointerleave", () => {
+      el.style.transition = "transform .7s cubic-bezier(.22,1,.36,1), opacity 1s, border-color .4s";
+      el.style.transform = "";
+      setTimeout(() => (el.style.transition = ""), 700);
+    });
+  });
+
+  /* Glitch extra al pasar por el título */
+  const glitch = $(".glitch");
+  glitch.addEventListener("pointerenter", () => glitch.classList.add("is-burst"));
+  glitch.addEventListener("pointerleave", () => glitch.classList.remove("is-burst"));
+
+  /* ---------------------------------------------------------
+     11. Pestañas (skills.cfg)
+     --------------------------------------------------------- */
+  const tabs = $$(".tab");
+  const tabStatus = $("#tabStatus");
+  function selectTab(tab) {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      const panel = $("#" + t.getAttribute("aria-controls"));
+      panel.hidden = !on;
+      panel.classList.toggle("is-active", on);
+    });
+    tabStatus.textContent = `${tab.textContent}.cfg — OK`;
+    if (tab.id === "t-logic") typeCode();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t));
+    t.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
+      next.focus(); selectTab(next);
+    });
+  });
+
+  /* Código ConditionalEvents que se escribe solo */
+  const codeEl = $("#codeType");
+  const codeSrc =
+`# ConditionalEvents — bienvenida al servidor
+Events:
+  bienvenida:
+    type: player_join
+    conditions:
+    - "%player_world% == spawn"
+    actions:
+      default:
+      - "message: &b¡Bienvenido &f%player%&b a la ciudad!"
+      - "title: 20;60;20;&b&lZEST;&7noches largas"
+      - "playsound: ENTITY_EXPERIENCE_ORB_PICKUP;10;1"
+      - "wait: 2"
+      - "actionbar: &7el sheriff te está mirando;80"
+    cooldown: 10`;
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function highlight(src) {
+    return src.split("\n").map((line) => {
+      if (/^\s*#/.test(line)) return `<span class="y-c">${esc(line)}</span>`;
+      let out = esc(line);
+      out = out.replace(/(&quot;|")(.*?)("|$)/g, (m) => `<span class="y-s">${m}</span>`);
+      out = out.replace(/^(\s*-?\s*)([A-Za-z_]+)(:)/, '$1<span class="y-k">$2</span>$3');
+      out = out.replace(/(:\s)(\d+)\s*$/, '$1<span class="y-d">$2</span>');
+      return out;
+    }).join("\n");
+  }
+  let codeTyped = false;
+  function typeCode() {
+    if (codeTyped) return;
+    codeTyped = true;
+    if (reduceMotion) { codeEl.innerHTML = highlight(codeSrc); return; }
+    let i = 0;
+    const step = () => {
+      i = Math.min(codeSrc.length, i + (codeSrc[i] === " " ? 3 : 2));
+      codeEl.innerHTML = highlight(codeSrc.slice(0, i)) + '<span class="cur"></span>';
+      if (i < codeSrc.length) setTimeout(step, 14);
+    };
+    step();
+  }
+
+  /* ---------------------------------------------------------
+     12. Modales de roles
+     --------------------------------------------------------- */
+  const modalData = {
+    builder: {
+      bar: "◆ builder.exe", kicker: "role_01 · construcción", title: "Builder", img: "assets/img4.png",
+      text: "Diseño y construyo entornos y mapas pensados para jugarse: cada espacio tiene ritmo, recorrido y atmósfera. Desde lobbies hasta escenarios completos para eventos.",
+      list: ["Mapas y ciudades con identidad propia", "Lobbies y spawns que reciben bien", "Escenarios a medida para eventos", "Ambientación, iluminación y detalle"],
+    },
+    web: {
+      bar: "◆ web.dev", kicker: "role_02 · desarrollo", title: "Desarrollo Web", img: "assets/img2.png",
+      text: "Creo páginas web a medida con HTML, CSS y JavaScript: rápidas, responsivas y con animaciones que le dan vida. Sitios para servidores, comunidades y proyectos personales.",
+      list: ["Landing pages y portfolios", "Webs para servidores y comunidades", "Animaciones e interacciones fluidas", "Diseño 100% responsive"],
+    },
+    events: {
+      bar: "◆ events.yml", kicker: "role_03 · lógica", title: "Lógica de Eventos", img: "assets/img1.png",
+      text: "Configuro eventos con ConditionalEvents (aprendiz avanzado): condiciones, acciones, cooldowns y variables para que el servidor reaccione a lo que hacen los jugadores.",
+      list: ["Eventos por condición y tipo", "Mensajes, títulos, sonidos y acciones", "Cooldowns, esperas y flujos encadenados", "Integración con placeholders"],
+    },
+    rp: {
+      bar: "◆ sheriff.cfg", kicker: "role_04 · comunidad", title: "Roleplay & Moderación", img: "assets/img3.png",
+      text: "Roleplayer y moderador de eventos y comunidades. Construyo historias junto a los demás y mantengo el orden para que todos la pasen bien.",
+      list: ["Roleplay y narrativa en vivo", "Moderación de eventos", "Gestión y cuidado de comunidades", "Resolución de conflictos con calma"],
+    },
+  };
+
+  const modal = $("#modal");
+  let lastFocus = null;
+  function openModal(key) {
+    const d = modalData[key]; if (!d) return;
+    $("#modalBarTitle").textContent = d.bar;
+    $("#modalKicker").textContent = d.kicker;
+    $("#modalTitle").textContent = d.title;
+    $("#modalText").textContent = d.text;
+    $("#modalImg").src = d.img; $("#modalImg").alt = d.title;
+    $("#modalList").innerHTML = d.list.map((li) => `<li>${esc(li)}</li>`).join("");
+    lastFocus = document.activeElement;
+    modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false");
+    if (lenis) lenis.stop(); document.body.style.overflow = "hidden";
+    setTimeout(() => $(".modal__win button[data-close]").focus(), 50);
+  }
+  function closeModal() {
+    if (!modal.classList.contains("is-open")) return;
+    modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true");
+    if (lenis) lenis.start(); document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+  $$("[data-modal]").forEach((card) => {
+    card.addEventListener("click", () => openModal(card.dataset.modal));
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openModal(card.dataset.modal); } });
+  });
+  $$("[data-close]", modal).forEach((el) => el.addEventListener("click", closeModal));
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeModal(); closeMenu(); } });
+
+  /* ---------------------------------------------------------
+     13. Stickers arrastrables
+     --------------------------------------------------------- */
+  const desk = $("#desk");
+  let zTop = 10;
+  $$(".sticker", desk).forEach((st) => {
+    let dx = 0, dy = 0, sx = 0, sy = 0, dragging = false, moved = false;
+    st.addEventListener("pointerdown", (e) => {
+      dragging = true; moved = false;
+      sx = e.clientX - dx; sy = e.clientY - dy;
+      st.setPointerCapture(e.pointerId);
+      st.classList.add("is-dragging");
+      st.style.zIndex = ++zTop;
+    });
+    st.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dr = desk.getBoundingClientRect();
+      const base = st.offsetLeft, baseT = st.offsetTop;
+      dx = clamp(e.clientX - sx, -base - st.offsetWidth * 0.4, dr.width - base - st.offsetWidth * 0.6);
+      dy = clamp(e.clientY - sy, -baseT - st.offsetHeight * 0.4, dr.height - baseT - st.offsetHeight * 0.6);
+      moved = true;
+      st.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false; st.classList.remove("is-dragging");
+      if (moved) st.style.setProperty("--r", `${(Math.random() * 16 - 8).toFixed(1)}deg`);
+    };
+    st.addEventListener("pointerup", end);
+    st.addEventListener("pointercancel", end);
+    st.addEventListener("dblclick", () => {
+      const dr = desk.getBoundingClientRect();
+      dx = Math.random() * (dr.width - st.offsetWidth) - st.offsetLeft;
+      dy = Math.random() * (dr.height - st.offsetHeight) - st.offsetTop;
+      st.style.transition = "transform .7s cubic-bezier(.22,1,.36,1), rotate .4s";
+      st.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      st.style.setProperty("--r", `${(Math.random() * 20 - 10).toFixed(1)}deg`);
+      setTimeout(() => (st.style.transition = ""), 700);
+    });
+  });
+
+  /* ---------------------------------------------------------
+     14. Playlist de Spotify
+     Para cambiar la playlist, reemplazá SPOTIFY_ID por el código que va
+     después de "open.spotify.com/playlist/" en el link de tu playlist.
+     --------------------------------------------------------- */
+  const SPOTIFY_ID = "2QDxV22RaMg5BeX5NqjyGs";
+  const player = $("#player"), playerStatus = $("#playerStatus");
+  $("#spotifyLink").href = `https://open.spotify.com/playlist/${SPOTIFY_ID}`;
+
+  window.onSpotifyIframeApiReady = (IFrameAPI) => {
+    IFrameAPI.createController(
+      $("#spotifyEmbed"),
+      { uri: `spotify:playlist:${SPOTIFY_ID}`, width: "100%", height: window.innerWidth < 560 ? 152 : 352 },
+      (ctrl) => {
+        ctrl.addListener("ready", () => {
+          player.classList.add("has-spotify");
+          playerStatus.textContent = "elegí un tema y dale play";
+        });
+        ctrl.addListener("playback_update", (e) => {
+          const d = e.data || {};
+          player.classList.toggle("is-playing", !d.isPaused);
+        });
+      }
+    );
+  };
+  // El reproductor de Spotify se carga recién cuando te acercás al moodboard (la página arranca más rápido).
+  // Si no carga (sin internet, bloqueador, vista previa), queda el botón verde que abre la playlist.
+  new IntersectionObserver(([en], obs) => {
+    if (!en.isIntersecting) return;
+    obs.disconnect();
+    const tag = document.createElement("script");
+    tag.src = "https://open.spotify.com/embed/iframe-api/v1";
+    tag.async = true;
+    document.head.appendChild(tag);
+  }, { rootMargin: "900px 0px" }).observe(player);
+
+  /* ---------------------------------------------------------
+     15. Copiar al portapapeles + toast
+     --------------------------------------------------------- */
+  const toast = $("#toast");
+  let toastT;
+  function showToast(msg) {
+    toast.textContent = msg; toast.classList.add("is-show");
+    clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("is-show"), 2200);
+  }
+  $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); showToast(`✓ copiado: ${b.dataset.copy}`); }
+    catch (_) { showToast(b.dataset.copy); }
+  }));
+
+  /* Glitch aleatorio en el avatar */
+  const avatarImg = $(".glitch-img");
+  avatarImg.style.setProperty("--img", `url("${$("img", avatarImg).src}")`);
+  if (!reduceMotion) setInterval(() => {
+    avatarImg.classList.add("is-glitching");
+    setTimeout(() => avatarImg.classList.remove("is-glitching"), 350);
+  }, 5200);
+})();
+
+/* =========================================================
+   v2 — progreso, cubo 3D, voxels, frase 3D
+   ========================================================= */
+(() => {
+  "use strict";
+  const $ = (s, c = document) => c.querySelector(s);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ---- Barra de progreso de scroll ---- */
+  const bar = $("#progress");
+  const updateBar = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? window.scrollY / max : 0})`;
+  };
+  window.addEventListener("scroll", () => requestAnimationFrame(updateBar), { passive: true });
+  updateBar();
+
+  /* ---- Cubo 3D arrastrable con inercia ---- */
+  const cube = $("#cube"), wrap = $("#cubeWrap");
+  if (cube) {
+    let rx = -18, ry = 30, vx = 0, vy = reduceMotion ? 0 : 0.25, dragging = false, lx = 0, ly = 0, visible = false;
+    wrap.addEventListener("pointerdown", (e) => { dragging = true; lx = e.clientX; ly = e.clientY; wrap.setPointerCapture(e.pointerId); });
+    wrap.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      vy = (e.clientX - lx) * 0.35; vx = -(e.clientY - ly) * 0.35;
+      ry += vy; rx += vx; lx = e.clientX; ly = e.clientY;
+    });
+    const end = () => { dragging = false; };
+    wrap.addEventListener("pointerup", end); wrap.addEventListener("pointercancel", end);
+    const spin = () => {
+      if (!visible) return;
+      if (!dragging) {
+        vx *= 0.94; vy = vy * 0.96 + (reduceMotion ? 0 : 0.25) * 0.04;
+        ry += vy; rx += vx;
+        rx += (-18 - rx) * 0.02; // vuelve suave a su inclinación
+      }
+      cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+      requestAnimationFrame(spin);
+    };
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) requestAnimationFrame(spin); }).observe(wrap);
+  }
+
+  /* ---- Mini construcción en voxels (card Builder) ---- */
+  const voxScene = $("#voxScene");
+  if (voxScene) {
+    // [x, y(altura), z, paleta]
+    const P = {
+      g: ["#8dffb0", "#3c8a5a", "#2a6342"],   // pasto
+      s: ["#e9e7e2", "#a8a6a2", "#76746f"],   // piedra
+      b: ["#a9c1ff", "#6f8fff", "#3e58c7"],   // vidrio / torre
+      r: ["#ff6b6b", "#ff3b3b", "#a82020"],   // techo
+    };
+    const map = [];
+    for (let x = -1; x <= 1; x++) for (let z = -1; z <= 1; z++) map.push([x, 0, z, "g"]);
+    map.push([-1, 1, -1, "s"], [-1, 2, -1, "s"], [-1, 3, -1, "b"], [-1, 4, -1, "r"]);
+    map.push([0, 1, -1, "s"], [1, 1, -1, "s"], [1, 2, -1, "b"], [1, 3, -1, "r"]);
+    map.push([-1, 1, 0, "s"], [-1, 2, 0, "b"], [-1, 3, 0, "r"]);
+    map.push([1, 1, 1, "b"]);
+    voxScene.innerHTML = map.map(([x, y, z, k], i) => {
+      const [c1, c2, c3] = P[k];
+      return `<div class="vox vox--drop" style="--c1:${c1};--c2:${c2};--c3:${c3};--dl:${(i * 0.06).toFixed(2)}s;transform:translate3d(calc(var(--v) * ${x}), calc(var(--v) * ${-y}), calc(var(--v) * ${z}))"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
+    }).join("");
+    // las piezas caen cuando la card entra en pantalla
+    voxScene.style.animationPlayState = "paused";
+    const voxs = [...voxScene.children];
+    voxs.forEach((v) => (v.style.animationPlayState = "paused"));
+    new IntersectionObserver(([en], obs) => {
+      if (!en.isIntersecting) return;
+      voxs.forEach((v) => (v.style.animationPlayState = "running"));
+      voxScene.style.animationPlayState = reduceMotion ? "paused" : "running";
+      obs.disconnect();
+    }, { threshold: 0.3 }).observe(voxScene.closest(".card"));
+  }
+
+  /* ---- Frase 3D extruida ---- */
+  const qText = $("#quoteText");
+  if (qText) {
+    const depth = window.innerWidth < 820 ? 10 : 16;
+    qText.querySelectorAll(".quote__line").forEach((line) => {
+      const word = line.dataset.line;
+      const isB = line.classList.contains("quote__line--b");
+      let html = "";
+      for (let i = depth; i >= 1; i--) {
+        const k = i / depth;
+        const lc = isB
+          ? `hsl(${228 - k * 6}, ${70 - k * 25}%, ${34 - k * 26}%)`
+          : `hsl(230, ${12 - k * 6}%, ${42 - k * 34}%)`;
+        html += `<span class="q-layer" aria-hidden="true" style="--lc:${lc};transform:translateZ(${-i * 3}px)">${word}</span>`;
+      }
+      html += `<span class="q-front">${word}</span>`;
+      line.innerHTML = html;
+    });
+
+    let tx = 12, ty = -14, cx = 12, cy = -14, qVisible = false;
+    const quote = $("#quote");
+    if (finePointer && !reduceMotion) {
+      quote.addEventListener("pointermove", (e) => {
+        const r = quote.getBoundingClientRect();
+        ty = ((e.clientX - r.left) / r.width - 0.5) * 40;
+        tx = -((e.clientY - r.top) / r.height - 0.5) * 30;
+      });
+      quote.addEventListener("pointerleave", () => { tx = 12; ty = -14; });
+    }
+    const animQ = () => {
+      if (!qVisible || reduceMotion) return;
+      const r = quote.getBoundingClientRect();
+      const p = (window.innerHeight - r.top) / (window.innerHeight + r.height); // 0 → 1 mientras cruza la pantalla
+      const scrollTilt = (0.5 - p) * 30;
+      cx += (tx + scrollTilt - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      qText.style.setProperty("--qrx", `${cx.toFixed(2)}deg`);
+      qText.style.setProperty("--qry", `${cy.toFixed(2)}deg`);
+      requestAnimationFrame(animQ);
+    };
+    new IntersectionObserver(([en]) => { qVisible = en.isIntersecting; if (qVisible) requestAnimationFrame(animQ); }).observe(quote);
+  }
+})();
+
+/* =========================================================
+   v4 — Mixtape: caja de CD 3D
+   ========================================================= */
+(() => {
+  "use strict";
+  const stage = document.getElementById("caseStage");
+  const box = document.getElementById("case");
+  if (!stage || !box) return;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let rx = 8, ry = -24, trx = 8, tryy = -24, base = -24, dragging = false, moved = 0, lx = 0, ly = 0, visible = false, flipped = false;
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a")) return; // deja clickear el tracklist
+    dragging = true; moved = 0; lx = e.clientX; ly = e.clientY;
+    stage.setPointerCapture(e.pointerId);
+  });
+  stage.addEventListener("pointermove", (e) => {
+    if (dragging) {
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      moved += Math.abs(dx) + Math.abs(dy);
+      tryy += dx * 0.5; trx = Math.max(-40, Math.min(40, trx - dy * 0.3));
+      lx = e.clientX; ly = e.clientY;
+    } else if (e.pointerType === "mouse") {
+      const r = stage.getBoundingClientRect();
+      trx = 8 - ((e.clientY - r.top) / r.height - 0.5) * 18;
+      tryy = base + ((e.clientX - r.left) / r.width - 0.5) * 26;
+    }
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    // al soltar, se acomoda de frente o de espaldas (lo que esté más cerca)
+    const turns = Math.round((tryy + 24) / 180);
+    base = turns * 180 - 24; tryy = base;
+    flipped = Math.abs(turns) % 2 === 1;
+  };
+  stage.addEventListener("pointerup", end);
+  stage.addEventListener("pointercancel", end);
+  stage.addEventListener("pointerleave", () => { if (!dragging) { trx = 8; tryy = base; } });
+
+  document.getElementById("flipCase").addEventListener("click", () => {
+    flipped = !flipped; base += 180; tryy = base;
+  });
+  document.getElementById("listenBtn").addEventListener("click", () => {
+    const player = document.getElementById("player");
+    player.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    player.classList.remove("is-called");
+    void player.offsetWidth; // reinicia la animación
+    player.classList.add("is-called");
+  });
+
+  const loop = (t) => {
+    if (!visible) return;
+    rx += (trx - rx) * 0.08;
+    ry += (tryy - ry) * 0.08;
+    const float = reduceMotion ? 0 : Math.sin(t / 1400) * 6;
+    box.style.setProperty("--crx", `${rx.toFixed(2)}deg`);
+    box.style.setProperty("--cry", `${ry.toFixed(2)}deg`);
+    box.style.translate = `0 ${float.toFixed(1)}px`;
+    requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (visible) { requestAnimationFrame(loop); setTimeout(() => stage.classList.add("is-out"), 600); }
+  }, { threshold: 0.25 }).observe(stage);
+})();
+
+/* =========================================================
+   v5 — títulos que se decodifican, estela de estrellas,
+   flash en los stickers y un easter egg
+   ========================================================= */
+(() => {
+  "use strict";
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const star = (cls) => {
+    const s = document.createElementNS(SVG_NS, "svg");
+    s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true");
+    s.innerHTML = '<use href="#star4"/>';
+    return s;
+  };
+
+  /* ---- Títulos de sección: efecto "decodificando" al aparecer ---- */
+  const GLYPHS = "█▓▒░<>/\\#*✦01";
+  function scramble(el) {
+    const final = el.textContent, total = 26;
+    let frame = 0;
+    el.setAttribute("aria-label", final);
+    const tick = () => {
+      frame++;
+      const shown = Math.floor((frame / total) * final.length);
+      let out = "";
+      for (let i = 0; i < final.length; i++) {
+        const ch = final[i];
+        out += i < shown || ch === " " ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      el.textContent = out;
+      if (frame < total) requestAnimationFrame(tick);
+      else el.textContent = final;
+    };
+    requestAnimationFrame(tick);
+  }
+  if (!reduceMotion) {
+    const titleIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        titleIO.unobserve(en.target);
+        setTimeout(() => scramble(en.target), 150);
+      });
+    }, { threshold: 0.6 });
+    document.querySelectorAll(".section__title").forEach((t) => titleIO.observe(t));
+  }
+
+  /* ---- Estela de estrellitas detrás del cursor ---- */
+  if (finePointer && !reduceMotion) {
+    const pool = Array.from({ length: 16 }, () => document.body.appendChild(star("trail")));
+    let n = 0, lx = 0, ly = 0, lt = 0;
+    window.addEventListener("pointermove", (e) => {
+      const now = performance.now();
+      if (now - lt < 50 || Math.hypot(e.clientX - lx, e.clientY - ly) < 30) return;
+      lx = e.clientX; ly = e.clientY; lt = now;
+      const s = pool[n++ % pool.length];
+      s.classList.toggle("is-red", n % 3 === 0);
+      const sc = 0.5 + Math.random() * 0.7, dx = (Math.random() - 0.5) * 34;
+      s.animate([
+        { transform: `translate(${lx}px, ${ly}px) scale(${sc}) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${lx + dx}px, ${ly + 28}px) scale(0) rotate(120deg)`, opacity: 0 },
+      ], { duration: 850, easing: "cubic-bezier(.22,1,.36,1)" });
+    }, { passive: true });
+  }
+
+  /* ---- Flash de cámara al agarrar un sticker ---- */
+  document.addEventListener("pointerdown", (e) => {
+    const st = e.target.closest(".sticker");
+    if (!st || reduceMotion) return;
+    st.classList.remove("is-flash");
+    void st.offsetWidth; // reinicia la animación
+    st.classList.add("is-flash");
+  });
+
+  /* ---- Easter egg: escribí "chelo" en cualquier parte ---- */
+  const toast = document.getElementById("toast");
+  let typed = "", toastTimer;
+  window.addEventListener("keydown", (e) => {
+    if (e.key.length !== 1 || e.target.closest("input, textarea")) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed !== "chelo") return;
+    typed = "";
+    toast.textContent = "✦ tamo chelo ✦";
+    toast.classList.add("is-show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("is-show"), 2400);
+    if (reduceMotion) return;
+    for (let i = 0; i < 26; i++) {
+      const s = document.body.appendChild(star("burst" + (i % 3 === 0 ? " is-red" : "")));
+      const a = (i / 26) * Math.PI * 2, r = 160 + Math.random() * 260;
+      s.animate([
+        { transform: "translate(0, 0) scale(.2) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r}px) scale(${0.6 + Math.random()}) rotate(180deg)`, opacity: 0 },
+      ], { duration: 1100 + Math.random() * 500, easing: "cubic-bezier(.22,1,.36,1)" }).onfinish = () => s.remove();
+    }
+  });
+
+  console.log("%c ZEST %c hecho a mano en el 011 ✦ escribí \"chelo\" ",
+    "background:#a9c1ff;color:#07070a;font-weight:900;padding:4px 8px", "color:#ff3b3b;padding:4px");
+})();
