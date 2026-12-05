@@ -21,6 +21,7 @@ Estética dark Y2K con onda under argento, armada como un fanzine: fotos fotocop
 - **Frase "TAMO CHELO"** (El Noba) en letras 3D extruidas.
 - **Moodboard:** fotos que entran "pegándose" contra la pared, se arrastran (con flash de cámara) y la playlist de Spotify. En el celu se mueven manteniéndolas apretadas, así no se corren cuando scrolleás.
 - **Contacto:** botones que copian el Discord y el mail.
+- **Tipografía que se mueve:** la fuente de los títulos cambia de ancho, así que el ZEST entra angosto y se estira, los títulos se aprietan al aparecer, TAMO CHELO y ¿ARMAMOS se abren cuando llegás y los títulos de las tarjetas se estiran al pasar el mouse.
 - **Animaciones:** los títulos entran letra por letra y se "acomodan" como una impresión corrida, los garabatos se dibujan solos, las fotos se revelan como una polaroid y el título del inicio se queda atrás al bajar.
 - **En el celular:** las fotos se ponen a color cuando pasan por el medio de la pantalla, los toques dejan un anillo, los botones vibran y en Android la escena 3D y la skin se mueven al inclinar el teléfono. Para que vaya fluido, en el celu se sacan los efectos más pesados.
 - **Extras:** cursor propio con estela de estrellas, barra de progreso, reloj en vivo de Buenos Aires, pantalla de inicio y un easter egg (escribí `chelo` en cualquier parte de la página).
@@ -79,7 +80,7 @@ y entrá a http://localhost:8000.
 - [Three.js](https://threejs.org/) r128 (MIT) para la escena 3D.
 - [Lenis](https://github.com/darkroomengineering/lenis) (MIT) para el scroll suave.
 - Ruido simplex de Ashima Arts / Stefan Gustavson (MIT).
-- Fuentes de Google Fonts (SIL Open Font License): Unbounded, Space Mono, Sedgwick Ave Display (tag de graffiti), UnifrakturMaguntia (gótica), Nothing You Could Do (birome), Special Elite (máquina de escribir) y VT323.
+- Fuentes de Google Fonts (SIL Open Font License): Anybody (ancho variable: el ZEST ultra ancho y los títulos condensados), Chakra Petch (textos), Share Tech Mono (interfaz), Sedgwick Ave Display (tag de graffiti), UnifrakturMaguntia (gótica), Nothing You Could Do (birome), Special Elite (máquina de escribir) y VT323.
 - "Tamo chelo": frase de El Noba, como homenaje.
 
 Hecho a mano en Buenos Aires ✦ tamo chelo.

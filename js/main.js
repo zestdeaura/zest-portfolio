@@ -1273,6 +1273,19 @@ Events:
     if (kind === "under") el.appendChild(watch(doodle("under3", "doodle--under", { delay: 0.5 })));
     if (kind === "circle") el.appendChild(watch(doodle("circle", "doodle--circle", { delay: 0.3 })));
   });
+  /* ---- Tipografía variable: textos que se estiran al aparecer ---- */
+  if (!reduce) {
+    document.documentElement.classList.add("stretch-js");
+    const stretchIO = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("is-wide");
+        stretchIO.unobserve(en.target);
+      });
+    }, { threshold: 0.35 });
+    $$("[data-stretch]").forEach((el) => stretchIO.observe(el));
+  }
+
   /* ---- Hoja de cuaderno: se escribe sola, tacha "de día" y corrige en rojo ---- */
   const note = $("#note");
   if (note) {
