@@ -14,6 +14,7 @@ Estética dark Y2K / retro-digital con onda under argento: cromado, letras góti
 - **Avatar** en una ventana estilo sistema operativo viejo, con glitch y un sello que gira.
 - **Sobre mí:** el texto se ilumina palabra por palabra, más un cubo 3D con las 6 mascotas que se puede girar.
 - **Roles** en tarjetas con inclinación 3D, borde que brilla siguiendo el mouse y una construcción de bloques animada.
+- **Mi skin de Minecraft en 3D:** el personaje armado en 3D sobre un podio, con nametag. Se gira arrastrando, la cabeza sigue al mouse, saluda si lo tocás y tiene botones para caminar, desarmarlo en piezas, sacar o poner la 2ª capa y ponerlo de frente. Está hecho con CSS 3D, así que no necesita WebGL.
 - **Mixtape:** una caja de CD en 3D. El disco sale solo, la caja se da vuelta y atrás está el tracklist, que navega por la página.
 - **skills.cfg:** ventana con pestañas y una config de ConditionalEvents que se escribe sola.
 - **Frase "TAMO CHELO"** (El Noba) en letras 3D extruidas.
@@ -30,7 +31,7 @@ index.html        la página
 css/style.css     todos los estilos
 js/main.js        interacciones, animaciones y la playlist
 js/gl.js          la escena 3D del hero
-assets/           fotos (img1 a img6) e imagen para compartir el link (og.jpg)
+assets/           fotos (img1 a img6), la skin (skin.png) e imagen para compartir el link (og.jpg)
 ```
 
 ## Cómo cambiar cosas
@@ -38,6 +39,7 @@ assets/           fotos (img1 a img6) e imagen para compartir el link (og.jpg)
 | Qué | Dónde |
 | --- | --- |
 | **Fotos** | Reemplazá el archivo en `assets/` dejando el mismo nombre. `img1` auriculares · `img2` lentes · `img3` sheriff · `img4` vaquero en el pasto · `img5` gato con hélice · `img6` gatito (avatar, tapa del mixtape e ícono de la pestaña). |
+| **Skin de Minecraft** | Reemplazá `assets/skin.png` por tu skin (64×64). Si tu skin usa brazos de 4 píxeles (modelo clásico/Steve), en `index.html` buscá `data-model="slim"` y cambialo por `data-model="classic"`. |
 | **Playlist de Spotify** | En `js/main.js`, cambiá `SPOTIFY_ID` por el código que va después de `open.spotify.com/playlist/` en el link de tu playlist. |
 | **Discord y mail** | En `index.html`, sección `contact` (buscá `zest_16` y `zkcat17@gmail.com`). Cambiá el texto y también el `data-copy`. |
 | **Frase** | En `index.html`, sección `quote` (buscá `TAMO` y `CHELO`). |

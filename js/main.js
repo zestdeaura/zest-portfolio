@@ -917,3 +917,211 @@ Events:
     });
   });
 })();
+
+/* =========================================================
+   v8 — skin de Minecraft en 3D (CSS 3D, sin WebGL)
+   Cada parte es una caja con 6 caras que recortan la textura
+   64×64 con el mismo mapa UV que usa el juego.
+   ========================================================= */
+(() => {
+  "use strict";
+  const stage = document.getElementById("skinStage"), mc = document.getElementById("mc");
+  if (!stage || !mc) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const SKIN = mc.dataset.skin || "assets/skin.png";
+  const aw = mc.dataset.model === "classic" ? 4 : 3; // ancho del brazo: slim 3, clásico 4
+  const mk = (cls, parent) => { const e = document.createElement("i"); e.className = cls; if (parent) parent.appendChild(e); return e; };
+  const u = (n) => `calc(var(--s) * ${n})`;
+
+  /* caja w×h×d (en píxeles de skin). uv = esquina de la parte en la textura */
+  function box(parent, w, h, d, uv, cls) {
+    const b = mk(`mc-b ${cls || ""}`, parent);
+    const faces = [
+      ["f-front", w, h, uv && [uv[0] + d, uv[1] + d], `translateZ(${u(d / 2)})`],
+      ["f-back", w, h, uv && [uv[0] + 2 * d + w, uv[1] + d], `rotateY(180deg) translateZ(${u(d / 2)})`],
+      ["f-right", d, h, uv && [uv[0], uv[1] + d], `rotateY(-90deg) translateZ(${u(w / 2)})`],
+      ["f-left", d, h, uv && [uv[0] + d + w, uv[1] + d], `rotateY(90deg) translateZ(${u(w / 2)})`],
+      ["f-top", w, d, uv && [uv[0] + d, uv[1]], `rotateX(90deg) translateZ(${u(h / 2)})`],
+      // la cara de abajo se ve "desde atrás": así la textura queda orientada como en el juego
+      ["f-bottom", w, d, uv && [uv[0] + d + w, uv[1]], `rotateX(90deg) translateZ(${u(-h / 2)})`],
+    ];
+    faces.forEach(([c, fw, fh, p, tr]) => {
+      const f = mk(`mc-f ${c}`, b);
+      let css = `width:${u(fw)};height:${u(fh)};margin:${u(-fh / 2)} 0 0 ${u(-fw / 2)};transform:${tr};`;
+      if (p) css += `background-image:url("${SKIN}");background-size:${u(64)} ${u(64)};background-position:${u(-p[0])} ${u(-p[1])};`;
+      f.style.cssText = css;
+    });
+    return b;
+  }
+
+  /* partes: pivote (articulación), desplazamiento de la caja, tamaño, UV base, UV de la 2ª capa */
+  const P = {
+    head: { pv: [0, -8, 0], off: [0, -4, 0], sz: [8, 8, 8], uv: [0, 0], uv2: [32, 0], inf: 1, ex: [0, -5, 0] },
+    body: { pv: [0, -2, 0], off: [0, 0, 0], sz: [8, 12, 4], uv: [16, 16], uv2: [16, 32], inf: 0.5, ex: [0, 0, 0] },
+    armR: { pv: [-(4 + aw / 2), -6, 0], off: [0, 4, 0], sz: [aw, 12, 4], uv: [40, 16], uv2: [40, 32], inf: 0.5, ex: [-4.5, -1, 0] },
+    armL: { pv: [4 + aw / 2, -6, 0], off: [0, 4, 0], sz: [aw, 12, 4], uv: [32, 48], uv2: [48, 48], inf: 0.5, ex: [4.5, -1, 0] },
+    legR: { pv: [-2, 4, 0], off: [0, 6, 0], sz: [4, 12, 4], uv: [0, 16], uv2: [0, 32], inf: 0.5, ex: [-1.6, 4, 0] },
+    legL: { pv: [2, 4, 0], off: [0, 6, 0], sz: [4, 12, 4], uv: [16, 48], uv2: [0, 48], inf: 0.5, ex: [1.6, 4, 0] },
+  };
+
+  const model = mk("mc-model", mc);
+  Object.values(P).forEach((p) => {
+    const [w, h, d] = p.sz;
+    p.el = mk("mc-p", model);
+    p.base = box(p.el, w, h, d, p.uv, "is-base");
+    p.layer = box(p.el, w, h, d, p.uv2, "is-layer");
+    p.base.style.transform = `translate3d(${u(p.off[0])}, ${u(p.off[1])}, ${u(p.off[2])})`;
+    p.k = [(w + p.inf) / w, (h + p.inf) / h, (d + p.inf) / d];
+    p.rx = p.ry = p.rz = 0;
+  });
+
+  // podio + sombra
+  const pod = box(model, 22, 3, 22, null, "mc-pod");
+  pod.style.transform = `translate3d(0, ${u(17.5)}, 0)`;
+  const shadow = mk("mc-shadow", model);
+  shadow.style.cssText = `width:${u(16)};height:${u(11)};margin:${u(-5.5)} 0 0 ${u(-8)};transform:translate3d(0, ${u(15.9)}, 0) rotateX(90deg);`;
+
+  // nametag (siempre mira a la cámara)
+  const tag = mk("mc-tag", mc);
+  tag.innerHTML = "<b>✦</b> zest";
+
+  // partículas de píxeles alrededor
+  if (!reduce) {
+    const cols = ["#a9c1ff", "#a9c1ff", "#ff3b3b", "#ffd23f", "#ffffff"];
+    for (let i = 0; i < 18; i++) {
+      const a = Math.random() * Math.PI * 2, r = 9 + Math.random() * 7;
+      const px = mk("mc-px", mc);
+      px.style.cssText = `--x:${(Math.cos(a) * r).toFixed(2)};--y:${(4 + Math.random() * 12).toFixed(2)};--z:${(Math.sin(a) * r).toFixed(2)};` +
+        `--c:${cols[i % cols.length]};--dur:${(3.5 + Math.random() * 3).toFixed(2)}s;--dl:${(-Math.random() * 6).toFixed(2)}s;`;
+    }
+  }
+
+  /* ---- estado ---- */
+  const TILT = -10;
+  let S = 10, rot = reduce ? 28 : -35, vel = 0, auto = !reduce, autoHold = 0, walking = false, layerOn = true;
+  let e = reduce ? 0 : 1.7, eT = reduce ? 1.7 : 1.7; // desarmado actual / objetivo (entra armándose)
+  let frontT = null, waveT = -1, t = 0, last = 0, raf = 0, visible = false, seen = false, hudN = 0;
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  const hud = document.getElementById("skinRot");
+  const readS = () => { S = parseFloat(getComputedStyle(mc).getPropertyValue("--s")) || 10; };
+  readS();
+  window.addEventListener("resize", readS);
+
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const wrap = (a) => ((a + 180) % 360 + 360) % 360 - 180;
+  const mix = (a, b, k) => a + (b - a) * k;
+
+  function apply() {
+    const breath = Math.sin(t * 1.8);
+    const sw = walking ? Math.sin(t * 7.5) : 0;
+    const bob = walking ? -Math.abs(Math.cos(t * 7.5)) * 0.7 : breath * 0.12;
+    P.legR.rx = sw * 40; P.legL.rx = -sw * 40;
+    P.armR.rx = -sw * 34; P.armL.rx = sw * 34;
+    P.armR.rz = 3 + breath * 2.2; P.armL.rz = -(3 + breath * 2.2);
+    if (waveT >= 0) {
+      const env = Math.min(waveT / 0.25, 1) * Math.min(Math.max((1.9 - waveT) / 0.35, 0), 1);
+      P.armR.rz = mix(P.armR.rz, 160 + Math.sin(waveT * 15) * 17, env);
+      P.armR.rx = mix(P.armR.rx, 0, env);
+    }
+    // la cabeza sigue al cursor (si queda de espaldas, vuelve al frente)
+    let rel = wrap(look.x * 55 - rot);
+    if (Math.abs(rel) > 110) rel = 0;
+    P.head.ry = clamp(rel, -55, 55);
+    P.head.rx = clamp(-look.y * 32, -30, 30);
+
+    const m = 1 + e * 0.45;
+    for (const k in P) {
+      const p = P[k];
+      const x = (p.pv[0] + p.ex[0] * e) * S, y = (p.pv[1] + p.ex[1] * e + bob) * S, z = (p.pv[2] + p.ex[2] * e) * S;
+      p.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateY(${p.ry.toFixed(2)}deg) rotateZ(${p.rz.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg)`;
+      p.layer.style.transform = `translate3d(${u(p.off[0])}, ${u(p.off[1])}, ${u(p.off[2])}) scale3d(${(p.k[0] * m).toFixed(4)}, ${(p.k[1] * m).toFixed(4)}, ${(p.k[2] * m).toFixed(4)})`;
+    }
+    model.style.transform = `rotateX(${TILT}deg) rotateY(${rot.toFixed(2)}deg)`;
+    tag.style.transform = `translate3d(0, ${((-20 - e * 5 + bob) * S).toFixed(2)}px, 0) translate(-50%, -50%)`;
+    if (hud && ++hudN % 6 === 0) hud.textContent = `${String(Math.round(((rot % 360) + 360) % 360)).padStart(3, "0")}°`;
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!visible) return;
+    const dt = Math.min((now - (last || now)) / 1000, 0.05);
+    last = now; t += dt;
+    if (!dragging) {
+      if (frontT !== null) {
+        const d = wrap(frontT - rot); rot += d * Math.min(dt * 6, 1);
+        if (Math.abs(d) < 0.3) { rot = frontT; frontT = null; }
+      } else if (Math.abs(vel) > 0.02) { rot += vel * dt * 60; vel *= Math.pow(0.015, dt); }
+      else if (auto && t > autoHold) rot += dt * 24;
+    }
+    e += (eT - e) * Math.min(dt * 4.5, 1);
+    look.x += (look.tx - look.x) * Math.min(dt * 8, 1);
+    look.y += (look.ty - look.y) * Math.min(dt * 8, 1);
+    if (waveT >= 0) { waveT += dt; if (waveT > 1.9) waveT = -1; }
+    apply();
+    raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); } };
+
+  new IntersectionObserver(([en]) => {
+    visible = en.isIntersecting;
+    if (visible && !seen) {
+      seen = true; eT = 0; scan();
+      if (reduce) { e = 0; apply(); }
+    }
+    if (visible && !reduce) kick();
+  }, { threshold: 0.15 }).observe(stage);
+  apply();
+
+  function scan() {
+    if (reduce) return;
+    stage.classList.remove("is-scan"); void stage.offsetWidth; stage.classList.add("is-scan");
+  }
+  function wave() { waveT = 0; if (reduce) { /* sin animación */ } kick(); }
+
+  /* ---- arrastrar para girar ---- */
+  let dragging = false, lx = 0, moved = 0, lastMove = 0;
+  stage.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0) return;
+    dragging = true; moved = 0; lx = ev.clientX; vel = 0; frontT = null;
+    try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
+    stage.classList.add("is-drag");
+  });
+  stage.addEventListener("pointermove", (ev) => {
+    if (!dragging) return;
+    const dx = ev.clientX - lx; lx = ev.clientX; moved += Math.abs(dx);
+    rot += dx * 0.6; vel = dx * 0.6; lastMove = performance.now();
+    if (reduce) apply(); else kick();
+  });
+  const end = (click) => () => {
+    if (!dragging) return;
+    dragging = false; stage.classList.remove("is-drag");
+    if (performance.now() - lastMove > 90) vel = 0; // si soltó quieto, no sigue girando
+    vel = clamp(vel, -14, 14);
+    autoHold = t + 2.5;
+    if (click && moved < 6) wave();
+  };
+  stage.addEventListener("pointerup", end(true));
+  stage.addEventListener("pointercancel", end(false));
+
+  // la cabeza mira al cursor
+  window.addEventListener("pointermove", (ev) => {
+    if (!visible) return;
+    const r = stage.getBoundingClientRect();
+    look.tx = clamp((ev.clientX - (r.left + r.width / 2)) / (r.width / 2), -1.5, 1.5);
+    look.ty = clamp((ev.clientY - (r.top + r.height * 0.3)) / (r.height / 2), -1.2, 1.2);
+    if (reduce) apply();
+  }, { passive: true });
+
+  /* ---- botones ---- */
+  const press = (b, on) => b.setAttribute("aria-pressed", on ? "true" : "false");
+  document.querySelectorAll("[data-skin]").forEach((b) => b.addEventListener("click", () => {
+    const a = b.dataset.skin;
+    if (a === "walk") { walking = !walking; press(b, walking); }
+    else if (a === "wave") wave();
+    else if (a === "layer") { layerOn = !layerOn; mc.classList.toggle("no-layer", !layerOn); press(b, layerOn); scan(); }
+    else if (a === "explode") { eT = eT > 0.5 ? 0 : 1; press(b, eT > 0.5); if (reduce) { e = eT; } }
+    else if (a === "spin") { auto = !auto; press(b, auto); }
+    else if (a === "front") { frontT = 0; vel = 0; autoHold = t + 3; if (reduce) rot = 0; }
+    if (reduce) apply(); else kick();
+  }));
+})();

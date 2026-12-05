@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=JetBrains+Mono:wght@300;400;600&family=Instrument+Serif:ital@0;1&family=Pirata+One&family=Permanent+Marker&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 
   <!-- Vista previa al compartir el link (Discord, WhatsApp, Instagram...) -->
   <meta property="og:type" content="website" />
@@ -75,10 +75,11 @@
     <nav class="nav__links" aria-label="Principal">
       <a href="#about" data-magnetic><span>01</span>sobre mí</a>
       <a href="#roles" data-magnetic><span>02</span>roles</a>
-      <a href="#mixtape" data-magnetic><span>03</span>mixtape</a>
-      <a href="#skills" data-magnetic><span>04</span>skills</a>
-      <a href="#vibe" data-magnetic><span>05</span>vibe</a>
-      <a href="#contact" data-magnetic><span>06</span>contacto</a>
+      <a href="#skin" data-magnetic><span>03</span>skin</a>
+      <a href="#mixtape" data-magnetic><span>04</span>mixtape</a>
+      <a href="#skills" data-magnetic><span>05</span>skills</a>
+      <a href="#vibe" data-magnetic><span>06</span>vibe</a>
+      <a href="#contact" data-magnetic><span>07</span>contacto</a>
     </nav>
     <div class="nav__status">
       <span class="rec"></span>
@@ -256,13 +257,59 @@
       </div>
     </section>
 
+    <!-- ===== SKIN DE MINECRAFT (CSS 3D) ===== -->
+    <section class="section skin" id="skin" data-ghost="skin">
+      <header class="section__head reveal">
+        <span class="mono section__num">03 /</span>
+        <h2 class="section__title">mi skin</h2>
+        <p class="section__sub mono">arrastrá para girar · tocalo para que salude →</p>
+      </header>
+
+      <div class="skin__grid">
+        <div class="skin__stage reveal" id="skinStage" data-cursor="girar">
+          <div class="skin__portal" aria-hidden="true"></div>
+          <div class="mc" id="mc" data-skin="assets/skin.png" data-model="slim" role="img" aria-label="Skin de Minecraft de Zest en 3D: personaje oscuro con ojos amarillos y visor"></div>
+          <div class="skin__scan" aria-hidden="true"></div>
+          <div class="skin__hud skin__hud--top mono" aria-hidden="true"><span>[ zest.skin ]</span><span><i class="dot"></i> render: css 3d</span></div>
+          <div class="skin__hud mono" aria-hidden="true"><span>rot <b id="skinRot">000°</b></span><span>64×64 · slim</span></div>
+        </div>
+
+        <div class="win skin__panel reveal" style="--d:.12s">
+          <div class="win__bar">
+            <span class="win__title">◆ C:\ZEST\skin.png</span>
+            <span class="win__btns"><i>_</i><i>□</i><i>×</i></span>
+          </div>
+          <div class="win__body skin__body">
+            <div class="skin__top">
+              <figure class="skin__tex"><img src="assets/skin.png" alt="Textura plana de la skin, 64 por 64 píxeles" width="64" height="64" loading="lazy" /></figure>
+              <dl class="skin__meta mono">
+                <div><dt>archivo</dt><dd>skin.png</dd></div>
+                <div><dt>modelo</dt><dd>slim · brazos 3px</dd></div>
+                <div><dt>tamaño</dt><dd>64 × 64</dd></div>
+                <div><dt>capas</dt><dd>base + exterior</dd></div>
+              </dl>
+            </div>
+            <p class="skin__note serif">así me ven cuando entro al server.</p>
+            <div class="skin__ctrls" role="group" aria-label="Controles de la skin">
+              <button type="button" class="skin__btn" data-skin="walk" aria-pressed="false"><i>▶</i>caminar</button>
+              <button type="button" class="skin__btn" data-skin="wave"><i>✦</i>saludar</button>
+              <button type="button" class="skin__btn" data-skin="layer" aria-pressed="true"><i>◧</i>2ª capa</button>
+              <button type="button" class="skin__btn" data-skin="explode" aria-pressed="false"><i>◇</i>desarmar</button>
+              <button type="button" class="skin__btn" data-skin="spin" aria-pressed="true"><i>↻</i>auto-giro</button>
+              <button type="button" class="skin__btn" data-skin="front"><i>◉</i>de frente</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ===== MIXTAPE (CD 3D) ===== -->
     <div class="barbed" aria-hidden="true"></div>
     <section class="section mixtape" id="mixtape" data-ghost="011">
       <div class="mixtape__grid">
         <div class="mixtape__copy">
           <header class="section__head reveal">
-            <span class="mono section__num">03 /</span>
+            <span class="mono section__num">04 /</span>
             <h2 class="section__title">mixtape</h2>
           </header>
           <p class="mixtape__goth reveal">Under 011, vol. 1</p>
@@ -315,7 +362,7 @@
     <!-- ===== SKILLS (ventana con pestañas) ===== -->
     <section class="section skills" id="skills" data-ghost="cfg">
       <header class="section__head reveal">
-        <span class="mono section__num">04 /</span>
+        <span class="mono section__num">05 /</span>
         <h2 class="section__title">skills.cfg</h2>
       </header>
 
@@ -391,7 +438,7 @@
     <!-- ===== VIBE / MOODBOARD ===== -->
     <section class="section vibe" id="vibe" data-ghost="vibe">
       <header class="section__head reveal">
-        <span class="mono section__num">05 /</span>
+        <span class="mono section__num">06 /</span>
         <h2 class="section__title">vibe / moodboard</h2>
         <p class="section__sub mono">arrastrá los stickers. doble click = random.</p>
       </header>
@@ -434,7 +481,7 @@
         </div>
       </div>
       <div class="contact__inner">
-        <span class="mono section__num reveal">06 / contacto</span>
+        <span class="mono section__num reveal">07 / contacto</span>
         <h2 class="contact__title reveal">
           <span>¿armamos</span>
           <span class="serif"><em>algo juntos?</em></span>
@@ -496,7 +543,7 @@
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/gl.js?v=7" defer></script>
-  <script src="js/main.js?v=7" defer></script>
+  <script src="js/gl.js?v=8" defer></script>
+  <script src="js/main.js?v=8" defer></script>
 </body>
 </html>
