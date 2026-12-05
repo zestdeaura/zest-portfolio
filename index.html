@@ -10,9 +10,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Pirata+One&family=Permanent+Marker&family=VT323&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sedgwick+Ave+Display&family=UnifrakturMaguntia&family=Nothing+You+Could+Do&family=Special+Elite&family=VT323&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
 
   <!-- Vista previa al compartir el link (Discord, WhatsApp, Instagram...) -->
   <meta property="og:type" content="website" />
@@ -256,10 +256,22 @@
           <figure class="card__pet sticker-frame"><img src="assets/img3.png" alt="Perro blanco con sombrero vaquero, el sheriff" loading="lazy" /></figure>
         </article>
 
-        <article class="card card--quote reveal" data-tilt>
-          <div class="card__glow"></div>
-          <p class="card__quote">todo lo que hago<br/>lo hago <em data-doodle="circle">a las 3 AM</em>.</p>
-          <span class="mono card__sign">— zest, probablemente</span>
+        <article class="card card--quote reveal" id="note">
+          <span class="note__tape note__tape--l" aria-hidden="true"></span>
+          <span class="note__tape note__tape--r" aria-hidden="true"></span>
+          <span class="note__date" aria-hidden="true">03:07 a.m.</span>
+          <p class="card__quote" aria-label="Todo lo que hago lo hago a las 3 AM.">
+            <span class="note__ln note__ln--1" aria-hidden="true">todo lo que hago</span>
+            <span class="note__ln note__ln--2" aria-hidden="true">lo hago <s class="note__x">de día</s> <em class="note__fix">a las 3 AM.</em></span>
+          </p>
+          <span class="card__sign note__ln note__ln--3">— zest, probablemente</span>
+          <ul class="note__todo" aria-label="pendientes">
+            <li class="note__ln is-done">terminar el lobby</li>
+            <li class="note__ln is-done">arreglar el evento</li>
+            <li class="note__ln">dormir</li>
+          </ul>
+          <span class="note__ring" aria-hidden="true"></span>
+          <span class="note__art" aria-hidden="true"></span>
         </article>
       </div>
     </section>
@@ -447,7 +459,7 @@
       <header class="section__head reveal">
         <span class="mono section__num">06 /</span>
         <h2 class="section__title">vibe / moodboard</h2>
-        <p class="section__sub mono">arrastrá los stickers. doble click = random.</p>
+        <p class="section__sub mono"><span class="for-mouse">arrastrá los stickers. doble click = <span class="nw">random.</span></span><span class="for-touch">mantené apretada una foto para <span class="nw">moverla.</span></span></p>
       </header>
 
       <div class="desk reveal" id="desk">
@@ -550,7 +562,7 @@
 
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-  <script src="js/gl.js?v=9" defer></script>
-  <script src="js/main.js?v=9" defer></script>
+  <script src="js/gl.js?v=10" defer></script>
+  <script src="js/main.js?v=10" defer></script>
 </body>
 </html>

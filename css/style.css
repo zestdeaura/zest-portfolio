@@ -1701,7 +1701,7 @@ body { background: #08080a; }
 .quote__line--b { margin-left: .3em; }
 
 /* hero: título + "el zest" juntos, así el sello nunca se pisa con el texto */
-.hero__brand { position: relative; transform-origin: 0 100%; will-change: transform; }
+.hero__brand { position: relative; transform-origin: 0 100%; will-change: translate, scale, opacity; }
 .hero__brand .hero__title { margin-bottom: .2rem; }
 .hero__tag { top: auto !important; left: auto !important; right: 29% !important; bottom: -.12em !important; }
 @media (max-width: 820px) { .hero__tag { right: 4% !important; bottom: -.32em !important; font-size: 2.6rem; } }
@@ -1720,3 +1720,202 @@ body { background: #08080a; }
 .sticker.is-slap::before { animation: tape .4s ease-out backwards; animation-delay: calc(var(--k, 0) * .11s + .35s); }
 @keyframes tape { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .desk.pre-slap .sticker { opacity: 1; } .sticker.is-slap { animation: none; } }
+
+/* moodboard en touch: deslizar = scroll, mantener apretado = mover */
+.sticker { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; }
+.sticker.is-pressing { scale: .96; transition: scale .26s ease-out, box-shadow .3s, rotate .4s var(--ease); }
+.player { z-index: 50; }
+.for-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .for-touch { display: inline; }
+  .for-mouse { display: none; }
+}
+
+/* =========================================================
+   v10 — tipografías under
+   tag de graffiti (Sedgwick Ave Display), gótica de tatuaje
+   (UnifrakturMaguntia), birome (Nothing You Could Do) y
+   máquina de escribir de fanzine (Special Elite)
+   ========================================================= */
+:root {
+  --f-goth: "UnifrakturMaguntia", "Pirata One", serif;
+  --f-tag: "Sedgwick Ave Display", "Permanent Marker", cursive;
+  --f-hand: "Sedgwick Ave Display", "Permanent Marker", cursive;
+  --f-pen: "Nothing You Could Do", "Segoe Print", cursive;
+  --f-type: "Special Elite", "Courier New", monospace;
+}
+/* textos de tarjetas y párrafos: tipeados a máquina */
+.card__desc, .mixtape__text, .modal__text, .contact__sub { font-family: var(--f-type); letter-spacing: 0; }
+.card__desc { font-size: 14.5px; line-height: 1.5; color: #b7b3aa; }
+.mixtape__text, .contact__sub { font-size: 15px; line-height: 1.55; }
+.modal__text { font-size: 15px; line-height: 1.6; }
+
+/* "el zest": tag en aerosol rojo arriba del cromo */
+.hero__tag {
+  font-family: var(--f-tag); font-weight: 400; letter-spacing: -.01em;
+  font-size: clamp(2.8rem, 7.4vw, 7rem);
+  text-shadow: 0 0 .12em rgba(255,59,59,.55), 0 0 .5em rgba(255,59,59,.22), .045em .05em 0 #000 !important;
+}
+@media (max-width: 820px) { .hero__tag { font-size: 3rem; } }
+
+/* tag un poco más grande que el marcador anterior (Sedgwick es más angosta) */
+.hero__lead em.hand { font-size: 1.22em; }
+.about__text em.hand { font-size: 1.14em; }
+.section__sub { font-size: clamp(1.05rem, 1.6vw, 1.3rem); }
+.tabnote, .skin__note { font-size: 1.3em; }
+.quote__kicker { font-size: clamp(1.25rem, 2.2vw, 1.7rem); }
+.contact__hand { font-size: 1.06em; }
+.sticker figcaption { font-size: 14px; }
+.hero-note { font-size: 1.5rem; }
+
+/* gótica: un poco más de cuerpo porque la Fraktur es más chica */
+.mixtape__goth { font-size: clamp(2.5rem, 5.6vw, 4.8rem); }
+.quote__who em { font-size: 1.15em; }
+
+/* ---------- Hoja de cuaderno: escrita en birome, tachada y corregida en marcador ---------- */
+.card--quote {
+  --lh: clamp(2.35rem, 3.9vw, 3.3rem);           /* distancia entre renglones */
+  --ink-blue: #1c2f86;
+  overflow: visible; isolation: isolate;
+  min-height: 0; padding: var(--lh) clamp(1.2rem, 4vw, 3rem) calc(var(--lh) * .9) calc(3.4rem + clamp(1rem, 2.4vw, 1.8rem));
+  display: block;
+  rotate: -.8deg;
+  background-color: #ece7da;
+  background-image:
+    linear-gradient(90deg, transparent 3.4rem, rgba(214,48,48,.6) 3.4rem, rgba(214,48,48,.6) calc(3.4rem + 1.5px), transparent calc(3.4rem + 1.5px)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--lh) - 1px), rgba(52,92,170,.32) calc(var(--lh) - 1px) var(--lh)),
+    radial-gradient(120% 90% at 30% 20%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, rgba(120,96,60,.16), transparent 55%);
+  background-position: 0 0, 0 calc(var(--lh) * .22), 0 0, 0 0;
+  box-shadow: 0 1px 0 rgba(0,0,0,.25), 0 22px 40px -20px rgba(0,0,0,.95);
+  transition: rotate .5s var(--ease), box-shadow .4s, opacity 1s var(--ease), transform 1.3s var(--ease);
+}
+.card--quote.reveal.is-in.is-live { transition: rotate .5s var(--ease), box-shadow .4s; }
+@media (hover: hover) { .card--quote:hover { rotate: 0deg; box-shadow: 7px 7px 0 var(--red), 0 22px 40px -20px rgba(0,0,0,.95); } }
+.card--quote::before { display: none; }
+
+/* cinta arriba */
+.note__tape {
+  position: absolute; z-index: 4; top: -12px; width: clamp(70px, 9vw, 120px); height: 26px;
+  background: rgba(235,230,218,.55);
+  box-shadow: 0 1px 2px rgba(0,0,0,.2);
+  clip-path: polygon(0 12%, 6% 0, 12% 10%, 20% 2%, 28% 10%, 36% 0, 44% 9%, 52% 1%, 60% 10%, 68% 0, 76% 9%, 84% 2%, 92% 10%, 100% 0, 100% 88%, 93% 100%, 86% 90%, 78% 99%, 70% 91%, 62% 100%, 54% 90%, 46% 99%, 38% 90%, 30% 100%, 22% 91%, 14% 100%, 6% 90%, 0 100%);
+}
+.note__tape--l { left: 8%; rotate: -5deg; }
+.note__tape--r { right: 9%; rotate: 4deg; }
+
+/* fecha arriba a la derecha */
+.note__date {
+  position: absolute; top: calc(var(--lh) * .12); right: clamp(1rem, 4vw, 3rem);
+  font-family: var(--f-pen); font-size: calc(var(--lh) * .42); color: var(--ink-blue); opacity: .85;
+  rotate: -2deg; border-bottom: 1.5px solid rgba(28,47,134,.55); line-height: 1.5;
+}
+
+/* el texto, apoyado en los renglones */
+.card--quote .card__quote {
+  position: relative; z-index: 2; margin: 0;
+  font-family: var(--f-pen); font-weight: 400; color: var(--ink-blue);
+  font-size: calc(var(--lh) * .66); line-height: var(--lh); letter-spacing: .01em;
+  transform: none; text-shadow: 0 0 .5px rgba(28,47,134,.6);
+}
+.note__ln { display: block; width: fit-content; }
+.note__ln--2 { margin-left: .6em; }
+.note__x { position: relative; text-decoration: none; color: inherit; }
+.note__x .doodle--strike { left: -8%; top: 22%; width: 116%; height: 60%; color: var(--ink-blue); --sw: 2.4; }
+.note__fix {
+  position: relative; display: inline-block; font-style: normal; white-space: nowrap;
+  font-family: var(--f-hand); color: #c1121f; font-size: 1.22em; line-height: 0;
+  rotate: -4deg; translate: 0 -.12em; margin-left: .15em;
+}
+.note__fix .doodle--circle { left: -9%; top: -.95em; width: 118%; height: 1.9em; color: #c1121f; --sw: 2.4; }
+.card--quote .card__sign {
+  position: relative; z-index: 2; margin: 0 0 0 1.4em;
+  font-family: var(--f-pen); font-size: calc(var(--lh) * .46); line-height: var(--lh); color: #55524b;
+}
+
+/* mancha de café */
+.note__ring {
+  position: absolute; z-index: 1; right: 22%; bottom: 7%; width: clamp(100px, 11vw, 150px); aspect-ratio: 1; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 61%, rgba(122,78,34,.16) 63%, rgba(122,78,34,.28) 66%, transparent 69%),
+    radial-gradient(circle at 46% 54%, transparent 58%, rgba(122,78,34,.12) 62%, transparent 67%);
+  rotate: 18deg; pointer-events: none; mix-blend-mode: multiply;
+}
+.note__ring::after { /* el gotón que se escapó */
+  content: ""; position: absolute; left: -10%; top: 30%; width: 12%; aspect-ratio: 1; border-radius: 50%;
+  background: rgba(122,78,34,.17);
+}
+
+/* dibujitos en el costado */
+.note__art { position: absolute; z-index: 2; right: clamp(1rem, 4vw, 3rem); top: calc(var(--lh) * 1.1); width: clamp(120px, 20vw, 260px); height: calc(var(--lh) * 2.6); pointer-events: none; }
+.note__art .doodle { color: var(--ink-blue); --sw: 2.2; }
+.note__art .d-moon { right: 6%; top: 0; width: 34%; height: 70%; }
+.note__art .d-zzz { left: 4%; top: 6%; width: 36%; height: 46%; }
+.note__art .d-stars { left: 28%; bottom: 0; width: 34%; height: 40%; }
+
+/* escribir: cada renglón aparece de izquierda a derecha como si fuera la birome */
+.note-js .note__ln { clip-path: inset(-200% 100% -200% -10%); }
+.note-js .note__date { opacity: 0; transition: opacity .6s .1s; }
+.note-js .note__fix { opacity: 0; scale: 1.5; transition: opacity .15s, scale .4s cubic-bezier(.2,1.4,.3,1); }
+.note-js .is-writing .note__ln { clip-path: inset(-200% -25% -200% -10%); transition: clip-path var(--wd, 1s) linear var(--wl, 0s); }
+.note-js .is-written .note__ln { clip-path: none; }
+.note-js .is-writing .note__ln--1 { --wd: 1.05s; --wl: .2s; }
+.note-js .is-writing .note__ln--2 { --wd: .75s; --wl: 1.35s; }
+.note-js .is-writing .note__ln--3 { --wd: .8s;  --wl: 3.6s; }
+.note-js .is-writing .note__date { opacity: .85; }
+.note-js .is-writing .note__fix { opacity: 1; scale: 1; transition-delay: 2.55s; }
+
+@media (max-width: 760px) {
+  .card--quote { --lh: 2.15rem; rotate: -1.2deg; padding-right: 1rem; }
+  .note__ln--2 { margin-left: 0; }
+  .note__fix { display: block; width: fit-content; margin: .1em 0 0 3.2em; line-height: var(--lh); translate: 0 -.25em; }
+  .note__fix .doodle--circle { top: -.2em; height: 1.5em; }
+  .note__art { top: auto; bottom: calc(var(--lh) * .3); right: .6rem; width: 110px; height: calc(var(--lh) * 2); }
+  .note__art .d-zzz, .note__art .d-stars { display: none; }
+  .note__art .d-moon { width: 46%; height: 70%; right: 4%; top: 0; }
+  .note__ring { right: 30%; bottom: 5%; width: 96px; }
+  .note__date { font-size: .95rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-js .note__ln { clip-path: none; }
+  .note-js .note__fix, .note-js .note__date { opacity: 1; scale: 1; }
+}
+/* ajustes de la hoja */
+.card--quote .card__quote { font-size: calc(var(--lh) * .78); }
+.note__fix { font-size: 1.08em; }
+.note__todo {
+  position: absolute; z-index: 2; left: 49%; top: calc(var(--lh) * 1.22); margin: 0; padding: 0; list-style: none;
+  font-family: var(--f-pen); color: var(--ink-blue); font-size: calc(var(--lh) * .5); line-height: calc(var(--lh) * .8);
+  rotate: 1.5deg;
+}
+.note__todo li { position: relative; padding-left: 1.6em; white-space: nowrap; }
+.note__todo li::before { /* cajita dibujada a mano */
+  content: ""; position: absolute; left: 0; top: .5em; width: .82em; height: .78em;
+  border: 1.6px solid currentColor; border-radius: 2px 3px 2px 4px; rotate: -4deg;
+}
+.note__todo li.is-done::after { /* la tilde */
+  content: ""; position: absolute; left: .12em; top: .28em; width: .5em; height: .9em;
+  border: solid #c1121f; border-width: 0 2.4px 2.4px 0; rotate: 38deg; border-radius: 0 0 2px 0;
+}
+.note__todo li:last-child::after { /* "dormir": sin tilde y con signo de pregunta */
+  content: "??"; position: absolute; right: -1.5em; top: -.1em; font-family: var(--f-hand); color: #c1121f; font-size: 1.05em; rotate: 10deg;
+}
+.note-js .is-writing .note__todo li:nth-child(1) { --wd: .55s; --wl: 4.0s; }
+.note-js .is-writing .note__todo li:nth-child(2) { --wd: .55s; --wl: 4.6s; }
+.note-js .is-writing .note__todo li:nth-child(3) { --wd: .5s;  --wl: 5.2s; }
+.note__ring { right: 17%; bottom: 4%; }
+.note__art .d-zzz { left: 0; }
+@media (max-width: 1100px) { .note__todo { left: 54%; } .note__art .d-zzz, .note__art .d-stars { display: none; } }
+@media (max-width: 760px) {
+  .card--quote .card__quote { font-size: calc(var(--lh) * .7); }
+  .note__fix { font-size: 1.05em; }
+  .note__todo { display: none; }
+  .note__ring { right: 5%; bottom: 8%; width: 92px; }
+}
+@media (max-width: 820px) { .hero__tag { bottom: 0 !important; right: 3% !important; } }
+/* tapa del CD: "zest" tageado (la Z gótica se leía como un 3) */
+.case__title { font-family: var(--f-tag); font-size: calc(var(--w) * .26); line-height: .9; letter-spacing: -.01em; }
+/* celus chicos: el título arranca siempre debajo del avatar; el mail en una sola línea */
+@media (max-width: 820px) { .hero__title { padding-top: calc(min(46vw, 240px) * 1.12 + 3rem); } }
+@media (max-width: 420px) { .clink__txt .clink__v { font-size: min(1rem, 4.1vw); overflow-wrap: normal; white-space: nowrap; } }
+@media (max-width: 560px) { .desk { height: 840px; } }

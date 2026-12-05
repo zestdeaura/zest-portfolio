@@ -435,42 +435,94 @@ Events:
      13. Stickers arrastrables
      --------------------------------------------------------- */
   const desk = $("#desk");
-  let zTop = 10;
+  const deskPlayer = $("#player");
+  let zTop = 60; // el sticker que agarrás queda arriba del reproductor (z 50)
+  const shake = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
   $$(".sticker", desk).forEach((st) => {
     let dx = 0, dy = 0, sx = 0, sy = 0, dragging = false, moved = false;
-    st.addEventListener("pointerdown", (e) => {
+    let hold = 0, pending = null, userMoved = false;
+    const place = (anim) => {
+      st.style.transition = anim ? "transform .55s cubic-bezier(.22,1,.36,1), rotate .4s" : "";
+      st.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      if (anim) setTimeout(() => (st.style.transition = ""), 560);
+    };
+    const grab = (x, y, id) => {
       dragging = true; moved = false;
-      sx = e.clientX - dx; sy = e.clientY - dy;
-      st.setPointerCapture(e.pointerId);
+      sx = x - dx; sy = y - dy;
+      try { st.setPointerCapture(id); } catch (_) {}
       st.classList.add("is-dragging");
       st.style.zIndex = ++zTop;
+      if (!reduceMotion) { st.classList.remove("is-flash"); void st.offsetWidth; st.classList.add("is-flash"); }
+    };
+    const cancelHold = () => { clearTimeout(hold); pending = null; st.classList.remove("is-pressing"); };
+    // si lo soltás encima del reproductor, rebota y queda justo arriba (así nunca tapa el botón de Spotify)
+    const avoidPlayer = () => {
+      if (!deskPlayer) return;
+      const a = st.getBoundingClientRect(), b = deskPlayer.getBoundingClientRect();
+      const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+      if (overlapX > 12 && a.bottom > b.top + 10 && a.top < b.bottom) {
+        dy -= a.bottom - b.top + 14;
+        place(true);
+      }
+    };
+
+    // al cargar (y al cambiar el tamaño) ninguna foto queda debajo del reproductor
+    st._avoid = () => { if (!dragging && !userMoved) { dy = 0; place(false); avoidPlayer(); } };
+
+    st.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "touch") {
+        if (e.button !== 0) return;
+        grab(e.clientX, e.clientY, e.pointerId);
+        return;
+      }
+      // en el celu: mantener apretado para levantarlo; si deslizás, la página scrollea normal
+      pending = { x: e.clientX, y: e.clientY, id: e.pointerId };
+      st.classList.add("is-pressing");
+      hold = setTimeout(() => {
+        if (!pending) return;
+        const p = pending; cancelHold();
+        grab(p.x, p.y, p.id);
+        shake(16);
+      }, 260);
     });
     st.addEventListener("pointermove", (e) => {
+      if (pending) {
+        if (Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > 10) cancelHold();
+        return;
+      }
       if (!dragging) return;
       const dr = desk.getBoundingClientRect();
       const base = st.offsetLeft, baseT = st.offsetTop;
       dx = clamp(e.clientX - sx, -base - st.offsetWidth * 0.4, dr.width - base - st.offsetWidth * 0.6);
       dy = clamp(e.clientY - sy, -baseT - st.offsetHeight * 0.4, dr.height - baseT - st.offsetHeight * 0.6);
-      moved = true;
-      st.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      moved = true; userMoved = true;
+      place(false);
     });
+    // mientras lo llevás con el dedo, la página no se mueve
+    st.addEventListener("touchmove", (e) => { if (dragging && e.cancelable) e.preventDefault(); }, { passive: false });
+    st.addEventListener("contextmenu", (e) => e.preventDefault());
     const end = () => {
+      cancelHold();
       if (!dragging) return;
       dragging = false; st.classList.remove("is-dragging");
-      if (moved) st.style.setProperty("--r", `${(Math.random() * 16 - 8).toFixed(1)}deg`);
+      if (moved) { st.style.setProperty("--r", `${(Math.random() * 16 - 8).toFixed(1)}deg`); avoidPlayer(); }
     };
     st.addEventListener("pointerup", end);
     st.addEventListener("pointercancel", end);
     st.addEventListener("dblclick", () => {
-      const dr = desk.getBoundingClientRect();
-      dx = Math.random() * (dr.width - st.offsetWidth) - st.offsetLeft;
-      dy = Math.random() * (dr.height - st.offsetHeight) - st.offsetTop;
-      st.style.transition = "transform .7s cubic-bezier(.22,1,.36,1), rotate .4s";
-      st.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      userMoved = true;
+      const W = desk.clientWidth, w = st.offsetWidth, h = st.offsetHeight;
+      const maxTop = Math.max(0, (deskPlayer ? deskPlayer.offsetTop : desk.clientHeight) - h - 16);
+      dx = Math.random() * (W - w) - st.offsetLeft;
+      dy = Math.random() * maxTop - st.offsetTop;
       st.style.setProperty("--r", `${(Math.random() * 20 - 10).toFixed(1)}deg`);
-      setTimeout(() => (st.style.transition = ""), 700);
+      place(true);
     });
   });
+  const deskFit = () => $$(".sticker", desk).forEach((st) => st._avoid && st._avoid());
+  window.addEventListener("load", deskFit);
+  let deskRT;
+  window.addEventListener("resize", () => { clearTimeout(deskRT); deskRT = setTimeout(deskFit, 200); }, { passive: true });
 
   /* ---------------------------------------------------------
      14. Playlist de Spotify
@@ -755,7 +807,7 @@ Events:
   /* ---- Flash de cámara al agarrar un sticker ---- */
   document.addEventListener("pointerdown", (e) => {
     const st = e.target.closest(".sticker");
-    if (!st || reduceMotion) return;
+    if (!st || reduceMotion || e.pointerType === "touch" || st.closest("#desk")) return;
     st.classList.remove("is-flash");
     void st.offsetWidth; // reinicia la animación
     st.classList.add("is-flash");
@@ -1221,6 +1273,38 @@ Events:
     if (kind === "under") el.appendChild(watch(doodle("under3", "doodle--under", { delay: 0.5 })));
     if (kind === "circle") el.appendChild(watch(doodle("circle", "doodle--circle", { delay: 0.3 })));
   });
+  /* ---- Hoja de cuaderno: se escribe sola, tacha "de día" y corrige en rojo ---- */
+  const note = $("#note");
+  if (note) {
+    Object.assign(D, {
+      strike: { vb: "0 0 200 40", fit: "none", p: ["M4 25 C 50 17, 120 23, 196 13", "M10 15 C 70 22, 130 11, 192 25"] },
+      moon:   { vb: "0 0 100 100", p: ["M62 8 C 28 12, 12 44, 22 70 C 32 94, 66 100, 90 80 C 60 86, 38 64, 42 42 C 45 26, 52 15, 62 8"] },
+      zzz:    { vb: "0 0 120 90", p: ["M8 54 L 34 52 L 9 80 L 37 79", "M47 28 L 68 27 L 47 50 L 70 49", "M82 5 L 97 5 L 82 22 L 99 21"] },
+      stars:  { vb: "0 0 120 60", p: ["M20 8 L 21 42 M 4 26 L 37 25", "M70 20 L 70 46 M 57 33 L 83 32", "M104 5 L 104 23 M 95 14 L 113 14"] },
+    });
+    const x = $(".note__x", note), fix = $(".note__fix", note), art = $(".note__art", note);
+    const marks = [];
+    const add = (parent, svg) => { svg.dataset.manual = "1"; parent.appendChild(svg); marks.push(watch(svg)); };
+    if (x) add(x, doodle("strike", "doodle--strike", { delay: 2.15, step: 0.18 }));
+    if (fix) add(fix, doodle("circle", "doodle--circle", { delay: 3.0 }));
+    if (art) {
+      add(art, doodle("zzz", "d-zzz", { delay: 4.1, step: 0.22 }));
+      add(art, doodle("moon", "d-moon", { delay: 4.5 }));
+      add(art, doodle("stars", "d-stars", { delay: 4.9, step: 0.12 }));
+    }
+    if (reduce) marks.forEach((m) => m.classList.add("is-drawn"));
+    else {
+      document.documentElement.classList.add("note-js");
+      new IntersectionObserver(([en], obs) => {
+        if (!en.isIntersecting) return;
+        obs.disconnect();
+        note.classList.add("is-writing");
+        marks.forEach((m) => m.classList.add("is-drawn"));
+        setTimeout(() => note.classList.add("is-written"), 6000);
+      }, { threshold: 0.45 }).observe(note);
+    }
+  }
+
   const avatarWin = $(".win--avatar");
   if (avatarWin) {
     avatarWin.appendChild(watch(doodle("crown", "doodle--crown", { delay: 1.1, step: 0.12 })));
@@ -1295,7 +1379,6 @@ Events:
     });
   }
   $$("[data-copy], [data-skin], .btn, .tab").forEach((b) => b.addEventListener("click", () => { if (lastType === "touch") buzz(9); }));
-  $$(".sticker").forEach((s) => s.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") buzz(12); }));
 
   /* ---- Moodboard: los stickers entran de a uno, como si los pegaran contra la pared ---- */
   const deskEl = $("#desk");
@@ -1315,20 +1398,29 @@ Events:
     }, { threshold: 0.18 }).observe(deskEl);
   }
 
-  /* ---- Hero: el título y el texto se quedan atrás al bajar (parallax) ---- */
+  /* ---- Hero: todo el contenido se queda atrás al bajar (parallax) ----
+     Título, texto y avatar se mueven JUNTOS (nunca uno encima del otro).
+     Se usan las propiedades translate/scale para no pelear con los
+     transform de .reveal y del tilt del avatar. */
   if (!reduce) {
-    const brand = $(".hero__brand"), bottom = $(".hero__bottom");
-    let ticking = false;
+    const brand = $(".hero__brand"), copy = $(".hero__copy"), avatar = $(".win--avatar"), bottom = $(".hero__bottom");
+    const layers = [brand, copy, avatar].filter(Boolean);
+    let ticking = false, off = false;
     const upd = () => {
       ticking = false;
       const y = window.scrollY, vh = window.innerHeight;
-      if (y > vh * 1.3) return;
-      const k = Math.min(y / vh, 1.3);
-      const tr = `translate3d(0, ${(y * 0.28).toFixed(1)}px, 0) scale(${(1 - k * 0.06).toFixed(4)})`;
-      if (brand) brand.style.transform = tr;
-      // en pantallas angostas el avatar está posicionado contra el hero: no se toca su contenedor
-      if (bottom && window.innerWidth > 820) { bottom.style.transform = `translate3d(0, ${(y * 0.1).toFixed(1)}px, 0)`; bottom.style.opacity = (1 - Math.min(k * 1.1, 0.85)).toFixed(3); }
+      if (y > vh * 1.2) {
+        if (!off) { off = true; layers.forEach((el) => (el.style.visibility = "hidden")); }
+        return;
+      }
+      if (off) { off = false; layers.forEach((el) => (el.style.visibility = "")); }
+      const k = Math.min(y / vh, 1);
+      const ty = `0 ${(y * 0.3).toFixed(1)}px`;
+      layers.forEach((el) => (el.style.translate = ty));
+      if (brand) { brand.style.scale = (1 - k * 0.07).toFixed(4); brand.style.opacity = (1 - k * 0.9).toFixed(3); }
+      if (bottom) bottom.style.opacity = (1 - Math.min(k * 1.25, 0.95)).toFixed(3);
     };
     window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(upd); } }, { passive: true });
+    window.addEventListener("resize", upd, { passive: true });
   }
 })();
