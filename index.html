@@ -35,6 +35,7 @@
   </svg>
 
   <!-- ===== Overlays globales ===== -->
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="noise" aria-hidden="true"></div>
   <div class="scanlines" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
@@ -148,7 +149,7 @@
     </div>
 
     <!-- ===== ABOUT ===== -->
-    <section class="section about" id="about">
+    <section class="section about" id="about" data-ghost="zest">
       <header class="section__head reveal">
         <span class="mono section__num">01 /</span>
         <h2 class="section__title">sobre mí</h2>
@@ -185,7 +186,7 @@
     </section>
 
     <!-- ===== ROLES (bento) ===== -->
-    <section class="section roles" id="roles">
+    <section class="section roles" id="roles" data-ghost="roles">
       <header class="section__head reveal">
         <span class="mono section__num">02 /</span>
         <h2 class="section__title">lo que hago</h2>
@@ -243,7 +244,7 @@
 
     <!-- ===== MIXTAPE (CD 3D) ===== -->
     <div class="barbed" aria-hidden="true"></div>
-    <section class="section mixtape" id="mixtape">
+    <section class="section mixtape" id="mixtape" data-ghost="011">
       <div class="mixtape__grid">
         <div class="mixtape__copy">
           <header class="section__head reveal">
@@ -298,7 +299,7 @@
     </section>
 
     <!-- ===== SKILLS (ventana con pestañas) ===== -->
-    <section class="section skills" id="skills">
+    <section class="section skills" id="skills" data-ghost="cfg">
       <header class="section__head reveal">
         <span class="mono section__num">04 /</span>
         <h2 class="section__title">skills.cfg</h2>
@@ -374,7 +375,7 @@
     </section>
 
     <!-- ===== VIBE / MOODBOARD ===== -->
-    <section class="section vibe" id="vibe">
+    <section class="section vibe" id="vibe" data-ghost="vibe">
       <header class="section__head reveal">
         <span class="mono section__num">05 /</span>
         <h2 class="section__title">vibe / moodboard</h2>
@@ -410,7 +411,17 @@
     </section>
 
     <!-- ===== CONTACT ===== -->
-    <section class="section contact" id="contact">
+    <section class="section contact" id="contact" data-ghost="hola">
+      <svg class="chrome-star" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <linearGradient id="chromeGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfd6e6"/>
+            <stop offset=".49" stop-color="#5d6478"/><stop offset=".53" stop-color="#1d2030"/>
+            <stop offset=".62" stop-color="#a9b3cc"/><stop offset="1" stop-color="#eef1f8"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#chromeGrad)" d="M12 0C12.9 8 16 11.1 24 12C16 12.9 12.9 16 12 24C11.1 16 8 12.9 0 12C8 11.1 11.1 8 12 0Z"/>
+      </svg>
       <div class="contact__inner">
         <span class="mono section__num reveal">06 / contacto</span>
         <h2 class="contact__title reveal">
@@ -433,8 +444,19 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="footer__sign" aria-hidden="true"><span>zest</span></div>
+  <footer class="footer" id="footer">
+    <div class="footer__stage">
+      <svg class="spark" style="--x:18%;--y:22%;--sz:20px;--dl:0s" aria-hidden="true"><use href="#star4"/></svg>
+      <svg class="spark" style="--x:80%;--y:16%;--sz:14px;--dl:1s" aria-hidden="true"><use href="#star4"/></svg>
+      <svg class="spark" style="--x:72%;--y:62%;--sz:24px;--dl:.5s" aria-hidden="true"><use href="#star4"/></svg>
+      <svg class="spark" style="--x:26%;--y:70%;--sz:12px;--dl:1.8s" aria-hidden="true"><use href="#star4"/></svg>
+      <div class="footer__sign" id="footerSign" aria-hidden="true">
+        <span class="footer__glow">zest</span>
+        <span class="footer__word">zest</span>
+        <span class="footer__reflect">zest</span>
+      </div>
+      <p class="footer__line mono">tamo chelo ✦ desde el 011 ✦ gracias por pasar</p>
+    </div>
     <div class="footer__row mono">
       <span>© <span id="year">2026</span> zest ✦ under 011</span>
       <span>hecho a mano en buenos aires · <time id="baClock2">--:--</time></span>

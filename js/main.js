@@ -817,3 +817,34 @@ Events:
   console.log("%c ZEST %c hecho a mano en el 011 ✦ escribí \"chelo\" ",
     "background:#a9c1ff;color:#07070a;font-weight:900;padding:4px 8px", "color:#ff3b3b;padding:4px");
 })();
+
+/* =========================================================
+   v6 — parallax de las palabras fantasma + firma del footer en 3D
+   ========================================================= */
+(() => {
+  "use strict";
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ghosts = [...document.querySelectorAll(".section[data-ghost]")];
+  let ticking = false;
+  const update = () => {
+    const vh = window.innerHeight;
+    ghosts.forEach((sec) => {
+      const r = sec.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      sec.style.setProperty("--gy", `${((r.top + r.height / 2 - vh / 2) * -0.18).toFixed(1)}px`);
+    });
+    ticking = false;
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+
+  const footer = document.getElementById("footer"), sign = document.getElementById("footerSign");
+  if (footer && sign && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    footer.addEventListener("pointermove", (e) => {
+      const r = footer.getBoundingClientRect();
+      sign.style.setProperty("--fry", `${(((e.clientX - r.left) / r.width) - 0.5) * 24}deg`);
+      sign.style.setProperty("--frx", `${-(((e.clientY - r.top) / r.height) - 0.5) * 16}deg`);
+    });
+    footer.addEventListener("pointerleave", () => { sign.style.setProperty("--fry", "0deg"); sign.style.setProperty("--frx", "0deg"); });
+  }
+})();
